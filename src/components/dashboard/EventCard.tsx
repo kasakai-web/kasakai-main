@@ -176,7 +176,7 @@ export function EventCard({
   // The struck price is the list price the ladder is measured against.
   const listPrice = earlyPrice !== null && pricingInfo ? Math.round(pricingInfo.listPricePaise / 100) : fee;
   const earlyNote = earlyPrice !== null ? expiryLine(pricingInfo) : null;
-  // "9 more needed" / "Minimum reached" — never shown beside an early-bird badge.
+  // "Minimum reached" — never shown beside an early-bird badge.
   const confirmTag = !isCancelled && !isAwaiting ? confirmLabel(confirmInfo) : null;
   const codes = offerable ? (codeOffers || []).filter((o) => o.code && o.savingPaise > 0) : [];
   // Read the clock once per mount: render must stay pure, and a card's "Today" has
