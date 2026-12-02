@@ -389,15 +389,41 @@ export function daypartHint(fromHour: number, toHour: number): string {
 // every game still listed. The browse query never sees a tag.
 
 export type FeedDefaults = {
+  /** The admin's master switch. Off = the plain list: no chip, no sections. Absent on an old backend = on. */
+  enabled?: boolean;
+  /** Whether cards say why they were recommended ("Your venue"). */
+  showReasons?: boolean;
+  /** Whether the player gets the "For you" chip to switch it off themselves. */
+  allowPlayerToggle?: boolean;
   venues: { slug: string; name: string; metro: string | null; area: string | null; kind: "loyal" | "regular" }[];
   dayparts: string[];
   bands: string[];
   basis: { venue: string | null; time: string | null };
 };
 
+/** What the admin allows, read off the feed defaults; absent flags mean yes. */
+export function feedFlags(d: FeedDefaults | null): { enabled: boolean; showReasons: boolean; allowPlayerToggle: boolean } {
+  return {
+    enabled: d?.enabled !== false,
+    showReasons: d?.showReasons !== false,
+    allowPlayerToggle: d?.allowPlayerToggle !== false,
+  };
+}
+
+/**
+ * Whether recommended-first ordering is in force for this player right now:
+ * the admin has it on, and either the player has not switched it off or the
+ * admin gives them no switch (in which case a stale device opt-out is ignored).
+ */
+export function recommendOn(f: BrowseFilters, d: FeedDefaults | null): boolean {
+  const flags = feedFlags(d);
+  if (!flags.enabled) return false;
+  return flags.allowPlayerToggle ? f.recommend : true;
+}
+
 /** The preferences that apply in this city: its venues that are here, and the times. */
 export function personalSelection(d: FeedDefaults | null, metro: string | null): { venues: string[]; dayparts: string[] } {
-  if (!d) return { venues: [], dayparts: [] };
+  if (!d || !feedFlags(d).enabled) return { venues: [], dayparts: [] };
   return {
     // A venue in another city has no games in this list to lift.
     venues: d.venues.filter((v) => !metro || !v.metro || v.metro === metro).map((v) => v.slug),
@@ -410,7 +436,7 @@ export const hasPersonalSelection = (sel: { venues: string[]; dayparts: string[]
 
 /** Extra query params for GET /games — empty when "For you" is off or has nothing to say. */
 export function preferParams(f: BrowseFilters, d: FeedDefaults | null): Record<string, string> {
-  if (!f.recommend) return {};
+  if (!recommendOn(f, d)) return {};
   const sel = personalSelection(d, f.metro);
   const out: Record<string, string> = {};
   if (sel.venues.length) out.preferVenue = sel.venues.join(",");

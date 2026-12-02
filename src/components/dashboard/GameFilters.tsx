@@ -14,7 +14,9 @@ import {
   activeFilterCount,
   clearFilters,
   dateOptionHints,
+  feedFlags,
   hasPersonalSelection,
+  recommendOn,
   personalLabel,
   personalSelection,
   toggleInList,
@@ -86,8 +88,11 @@ export default function GameFilters({
 
   // ── "For you" ──
   const personalSel = personalSelection(feedDefaults, filters.metro);
+  // Empty when the admin has recommendations off, so nothing below renders.
   const personalAvailable = hasPersonalSelection(personalSel);
-  const personalOn = filters.recommend && personalAvailable;
+  const personalOn = recommendOn(filters, feedDefaults) && personalAvailable;
+  // The chip is the player's off switch; the admin may not give them one.
+  const showPersonalChip = personalAvailable && feedFlags(feedDefaults).allowPlayerToggle;
   const personalText = personalLabel(personalSel, feedDefaults);
   const myVenueSlugs = new Set((feedDefaults?.venues || []).map((v) => v.slug));
 
@@ -405,7 +410,7 @@ export default function GameFilters({
           {activeCount > 0 && <span className="kk-chip-count">{activeCount}</span>}
         </button>
 
-        {personalAvailable && (
+        {showPersonalChip && (
           <button
             type="button"
             className={`kk-chip kk-chip-personal ${personalOn ? "is-active" : ""}`}

@@ -60,6 +60,8 @@ import {
   activeFilterCount,
   clearFilters,
   preferParams,
+  feedFlags,
+  recommendOn,
   setPersonalOptedOut,
   filtersFromParams,
   filtersToQuery,
@@ -2685,7 +2687,9 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
             // "Recommended for you" heads the games at the player's usual
             // venues/times; "Other games" heads the rest, once those run out.
             // The server sorts recommended first, so one flag per card is enough.
-            const showSections = isBrowse && filters.recommend && recommendedTotal > 0;
+            // Never when the admin has recommendations off: then it is one plain
+            // list with no headings at all, exactly as before.
+            const showSections = isBrowse && recommendOn(filters, feedDefaults) && recommendedTotal > 0;
             const sectionHeader = !showSections ? null
               : index === 0 && game._recommended ? (
                   <div className="kk-feed-section" key={`sec-rec`}>
@@ -2723,7 +2727,7 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
                   time={new Date(game.scheduledAt).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })}
                   format={game.format}
                   repeat={game.repeat ?? null}
-                  recommendedFor={isBrowse && filters.recommend ? game._recommendedFor ?? [] : []}
+                  recommendedFor={isBrowse && recommendOn(filters, feedDefaults) && feedFlags(feedDefaults).showReasons ? game._recommendedFor ?? [] : []}
                   fee={game.feeInPaise / 100}
                   passEligible={Boolean(game.passEligible)}
                   passInfo={game.passInfo ?? null}
