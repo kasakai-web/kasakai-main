@@ -25,6 +25,8 @@ export type BrowseFilters = {
   city: string | null;
   /** Neighbourhood inside the city. */
   area: string | null;
+  /** Venues by Turf.slug — any of them. */
+  venues: string[];
   date: DatePreset;
   dayparts: string[];
   formats: string[];
@@ -35,12 +37,20 @@ export type BrowseFilters = {
   /** Only games selling below list right now (the backend's `earlyBird=1`). */
   earlyBird: boolean;
   sort: SortKey;
+  /**
+   * "For you": put the games at the player's usual venues/times first, then
+   * every other game. ORDER only — nothing is hidden. Not a filter, so it is
+   * never in the URL or the filter count; switching it off is remembered on
+   * this device instead.
+   */
+  recommend: boolean;
 };
 
 export const EMPTY_FILTERS: BrowseFilters = {
   metro: null,
   city: null,
   area: null,
+  venues: [],
   date: "all",
   dayparts: [],
   formats: [],
@@ -49,6 +59,7 @@ export const EMPTY_FILTERS: BrowseFilters = {
   availability: "any",
   earlyBird: false,
   sort: "soonest",
+  recommend: true,
 };
 
 export const DATE_OPTIONS: { key: DatePreset; label: string }[] = [
@@ -159,6 +170,7 @@ export function filtersFromParams(sp: URLSearchParams): BrowseFilters {
     metro: sp.get("metro") || null,
     city:  sp.get("city")  || null,
     area:  sp.get("area")  || null,
+    venues: asList(sp.get("venue")),
     date:  oneOf(sp.get("date"), ["all", "today", "tomorrow", "weekend", "week"] as const, "all"),
     dayparts: asList(sp.get("daypart")),
     formats:  asList(sp.get("format")),
@@ -167,6 +179,7 @@ export function filtersFromParams(sp: URLSearchParams): BrowseFilters {
     availability: oneOf(sp.get("availability"), ["any", "available", "almost_full"] as const, "any"),
     earlyBird: sp.get("earlyBird") === "1",
     sort: oneOf(sp.get("sort"), ["soonest", "cheapest", "price_desc", "spots", "spots_asc"] as const, "soonest"),
+    recommend: !isPersonalOptedOut(),
   };
 }
 
@@ -177,6 +190,7 @@ function toPairs(f: BrowseFilters): [string, string][] {
   if (f.metro) pairs.push(["metro", f.metro]);
   if (f.city)  pairs.push(["city", f.city]);
   if (f.area)  pairs.push(["area", f.area]);
+  if (f.venues.length) pairs.push(["venue", f.venues.join(",")]);
   if (f.date !== "all") pairs.push(["date", f.date]);
   if (f.dayparts.length) pairs.push(["daypart", f.dayparts.join(",")]);
   if (f.formats.length)  pairs.push(["format", f.formats.join(",")]);
@@ -228,6 +242,7 @@ export function activeFilterCount(f: BrowseFilters): number {
   let n = 0;
   if (f.city) n++;
   if (f.area) n++;
+  if (f.venues.length) n++;
   if (f.date !== "all") n++;
   if (f.dayparts.length) n++;
   if (f.formats.length) n++;
@@ -243,7 +258,7 @@ export function hasActiveFilters(f: BrowseFilters): boolean {
 
 /** Clear everything a player can narrow by, keeping the city they are browsing. */
 export function clearFilters(f: BrowseFilters): BrowseFilters {
-  return { ...EMPTY_FILTERS, metro: f.metro, sort: f.sort };
+  return { ...EMPTY_FILTERS, metro: f.metro, sort: f.sort, recommend: f.recommend };
 }
 
 /** Toggle one value in a multi-select filter. */
@@ -344,6 +359,8 @@ export type BrowseContext = {
 };
 
 export type BrowseFacets = {
+  /** Venues with an upcoming game in the city/date scope. Absent on an old backend. */
+  venues?: { slug: string; label: string; area: string | null; count: number }[];
   format: Record<string, number>;
   daypart: Record<string, number>;
   availability: { any: number; available: number; almost_full: number };
@@ -362,3 +379,73 @@ export function daypartHint(fromHour: number, toHour: number): string {
   if (toHour === 24)   return `After ${fmt(fromHour)}`;
   return `${fmt(fromHour)} – ${fmt(toHour)}`;
 }
+
+// ── "For you": recommended first, then everything else ───────────────────────
+//
+// The backend reads the player's behaviour tags (the venues they are loyal or
+// regular at, the times of day they play) and answers GET /players/me/feed-defaults.
+// The portal sends them back to GET /games as `preferVenue`/`preferDaypart`,
+// which only REORDER: matching games first, each tier in the chosen sort, and
+// every game still listed. The browse query never sees a tag.
+
+export type FeedDefaults = {
+  venues: { slug: string; name: string; metro: string | null; area: string | null; kind: "loyal" | "regular" }[];
+  dayparts: string[];
+  bands: string[];
+  basis: { venue: string | null; time: string | null };
+};
+
+/** The preferences that apply in this city: its venues that are here, and the times. */
+export function personalSelection(d: FeedDefaults | null, metro: string | null): { venues: string[]; dayparts: string[] } {
+  if (!d) return { venues: [], dayparts: [] };
+  return {
+    // A venue in another city has no games in this list to lift.
+    venues: d.venues.filter((v) => !metro || !v.metro || v.metro === metro).map((v) => v.slug),
+    dayparts: [...d.dayparts],
+  };
+}
+
+export const hasPersonalSelection = (sel: { venues: string[]; dayparts: string[] }) =>
+  sel.venues.length > 0 || sel.dayparts.length > 0;
+
+/** Extra query params for GET /games — empty when "For you" is off or has nothing to say. */
+export function preferParams(f: BrowseFilters, d: FeedDefaults | null): Record<string, string> {
+  if (!f.recommend) return {};
+  const sel = personalSelection(d, f.metro);
+  const out: Record<string, string> = {};
+  if (sel.venues.length) out.preferVenue = sel.venues.join(",");
+  if (sel.dayparts.length) out.preferDaypart = sel.dayparts.join(",");
+  return out;
+}
+
+/** "Lakeside · Evening", "2 venues · Morning & Evening" — what "For you" is based on. */
+export function personalLabel(sel: { venues: string[]; dayparts: string[] }, d: FeedDefaults | null): string {
+  const parts: string[] = [];
+  if (sel.venues.length === 1) {
+    parts.push(d?.venues.find((v) => v.slug === sel.venues[0])?.name || "Your venue");
+  } else if (sel.venues.length > 1) {
+    parts.push(`${sel.venues.length} venues`);
+  }
+  if (sel.dayparts.length) {
+    const labels = sel.dayparts.map((k) => DAYPART_FALLBACK.find((p) => p.key === k)?.label || k);
+    parts.push(labels.length <= 2 ? labels.join(" & ") : `${labels.length} times`);
+  }
+  return parts.join(" · ");
+}
+
+const PERSONAL_OFF_KEY = "kk-feed-personal-off";
+
+export function isPersonalOptedOut(): boolean {
+  if (typeof window === "undefined") return false;
+  try { return localStorage.getItem(PERSONAL_OFF_KEY) === "1"; } catch { return false; }
+}
+
+export const setPersonalOptedOut = (off: boolean) => {
+  if (typeof window === "undefined") return;
+  try {
+    if (off) localStorage.setItem(PERSONAL_OFF_KEY, "1");
+    else localStorage.removeItem(PERSONAL_OFF_KEY);
+  } catch {
+    // Storage blocked — "For you" simply comes back on the next visit.
+  }
+};

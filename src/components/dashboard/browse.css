@@ -142,6 +142,36 @@
 /* "Filters ⚙ 3" — the one that opens the combined sheet */
 .kk-chip-filters { font-weight: 700; color: var(--white); border-color: #333; }
 
+/* "✦ For you · Lakeside · Morning" — the player's tag-derived defaults. Outlined
+   in lime when off so it reads as an offer, filled when on like any active chip. */
+.kk-chip-personal { color: var(--lime); border-color: rgba(200, 255, 62, .35); }
+.kk-chip-personal:hover { color: var(--lime); border-color: var(--lime); }
+.kk-chip-x { font-size: 10px; opacity: .6; margin-left: 2px; }
+.kk-result-personal { color: var(--lime); }
+
+/* "✦ Recommended for you" / "Other games" — section heads inside the card grid. */
+.kk-feed-section {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.kk-feed-section:first-child { border-top: none; padding-top: 0; }
+.kk-feed-section-title {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--white);
+}
+.kk-feed-section:first-child .kk-feed-section-title { color: var(--lime); }
+.kk-feed-section-hint { font-size: 12px; color: var(--muted); }
+.recommended-badge { color: var(--lime); border-color: rgba(200, 255, 62, .35); }
+
 .kk-chip-clear {
   color: var(--coral);
   background: none;

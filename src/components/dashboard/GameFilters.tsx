@@ -5,6 +5,7 @@ import {
   AVAILABILITY_OPTIONS,
   BrowseFacets,
   BrowseFilters,
+  FeedDefaults,
   DATE_OPTIONS,
   DATE_STRIP_LABELS,
   DAYPART_FALLBACK,
@@ -13,12 +14,15 @@ import {
   activeFilterCount,
   clearFilters,
   dateOptionHints,
+  hasPersonalSelection,
+  personalLabel,
+  personalSelection,
   toggleInList,
 } from "@/utils/browse";
 import BottomSheet from "./BottomSheet";
 import "./browse.css";
 
-type SheetKey = "time" | "format" | "price" | "availability" | "sort" | "all" | null;
+type SheetKey = "venue" | "time" | "format" | "price" | "availability" | "sort" | "all" | null;
 
 /**
  * The P0 filter row: date, time of day, format, price, availability, sort — plus
@@ -43,12 +47,18 @@ export default function GameFilters({
   onChange,
   resultCount,
   loading,
+  feedDefaults = null,
+  recommendedTotal = 0,
 }: {
   filters: BrowseFilters;
   facets: BrowseFacets | null;
   onChange: (next: BrowseFilters) => void;
   resultCount: number;
   loading?: boolean;
+  /** The player's "For you" venues and times, from their behaviour tags. */
+  feedDefaults?: FeedDefaults | null;
+  /** How many matching games the server put in "Recommended for you". */
+  recommendedTotal?: number;
 }) {
   const [sheet, setSheet] = useState<SheetKey>(null);
   // The combined sheet edits a draft so the list does not thrash under the
@@ -74,7 +84,36 @@ export default function GameFilters({
 
   const dateHints = useMemo(() => dateOptionHints(), []);
 
+  // ── "For you" ──
+  const personalSel = personalSelection(feedDefaults, filters.metro);
+  const personalAvailable = hasPersonalSelection(personalSel);
+  const personalOn = filters.recommend && personalAvailable;
+  const personalText = personalLabel(personalSel, feedDefaults);
+  const myVenueSlugs = new Set((feedDefaults?.venues || []).map((v) => v.slug));
+
+  // Every venue a chip can name: the ones with games here, plus any selected
+  // venue that has none right now (it still needs a row to be un-ticked from).
+  const venueOptions = useMemo(() => {
+    const list = [...(facets?.venues || [])];
+    for (const slug of filters.venues) {
+      if (list.some((v) => v.slug === slug)) continue;
+      const mine = feedDefaults?.venues.find((v) => v.slug === slug);
+      list.push({ slug, label: mine?.name || slug, area: mine?.area || null, count: 0 });
+    }
+    // The player's own venues first, then busiest.
+    return list.sort((a, b) =>
+      Number(myVenueSlugs.has(b.slug)) - Number(myVenueSlugs.has(a.slug)) || b.count - a.count);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [facets, filters.venues, feedDefaults]);
+
   // ── Chip labels: the applied value, or the group name when nothing is set ──
+
+  const venueLabel =
+    filters.venues.length === 1
+      ? venueOptions.find((v) => v.slug === filters.venues[0])?.label
+      : filters.venues.length > 1
+        ? `${filters.venues.length} venues`
+        : null;
 
   const timeLabel =
     filters.dayparts.length === 1
@@ -165,6 +204,39 @@ export default function GameFilters({
       </div>
     </div>
   );
+
+  const venueGroup = (f: BrowseFilters, apply: (p: Partial<BrowseFilters>) => void) => {
+    if (!venueOptions.length) return null;
+    return (
+      <div className="kk-group">
+        <div className="kk-group-title">Venue</div>
+        <div className="kk-rows">
+          {venueOptions.map((v) => {
+            const on = f.venues.includes(v.slug);
+            const hint = [
+              myVenueSlugs.has(v.slug) ? "You play here" : null,
+              v.area,
+              `${v.count} ${v.count === 1 ? "game" : "games"}`,
+            ].filter(Boolean).join(" · ");
+            return (
+              <button
+                key={v.slug}
+                type="button"
+                className={`kk-row ${on ? "is-on" : ""}`}
+                onClick={() => apply({ venues: toggleInList(f.venues, v.slug) })}
+              >
+                <span>
+                  <span className="kk-row-label">{v.label}</span>
+                  <span className="kk-row-hint">{hint}</span>
+                </span>
+                {on && <span className="kk-row-tick" aria-hidden="true">✓</span>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
 
   const formatGroup = (f: BrowseFilters, apply: (p: Partial<BrowseFilters>) => void) => (
     <div className="kk-group">
@@ -333,6 +405,23 @@ export default function GameFilters({
           {activeCount > 0 && <span className="kk-chip-count">{activeCount}</span>}
         </button>
 
+        {personalAvailable && (
+          <button
+            type="button"
+            className={`kk-chip kk-chip-personal ${personalOn ? "is-active" : ""}`}
+            onClick={() => onChange({ ...filters, recommend: !filters.recommend })}
+            aria-pressed={personalOn}
+            title={personalOn
+              ? `Games at ${personalText} come first, then every other game — tap for one list, earliest first`
+              : `Put games at ${personalText} first`}
+          >
+            <span aria-hidden="true">✦</span>
+            {personalOn ? `For you · ${personalText}` : "For you"}
+            {personalOn && <span className="kk-chip-x" aria-hidden="true">✕</span>}
+          </button>
+        )}
+
+        {venueOptions.length > 0 && chip("venue", venueLabel || "Venue", filters.venues.length > 0, () => setSheet("venue"))}
         {chip("time",   timeLabel || "Time", filters.dayparts.length > 0, () => setSheet("time"))}
         {chip("format", formatLabel || "Format", filters.formats.length > 0, () => setSheet("format"))}
         {chip("price",  priceLabel || "Price", filters.minFee !== null || filters.maxFee !== null, () => setSheet("price"))}
@@ -352,6 +441,13 @@ export default function GameFilters({
 
       {/* Result summary — tells the player their filters did something, and gives
           them the exit when the answer is "nothing". */}
+      {/* "For you" is on but nothing in this list matches — say so, rather than
+          leave the player wondering where the recommendations went. */}
+      {personalOn && !loading && resultCount > 0 && recommendedTotal === 0 && (
+        <div className="kk-result-line kk-result-personal">
+          <span>Nothing at {personalText} right now — here is every game, earliest first.</span>
+        </div>
+      )}
       {activeCount > 0 && (
         <div className="kk-result-line">
           <span>
@@ -368,6 +464,10 @@ export default function GameFilters({
       )}
 
       {/* ── Single-purpose sheets: tap applies straight away ── */}
+
+      <BottomSheet open={sheet === "venue"} title="Venue" onClose={close}>
+        {venueGroup(filters, applyToLive)}
+      </BottomSheet>
 
       <BottomSheet open={sheet === "time"} title="Time of day" onClose={close}>
         {timeGroup(filters, applyToLive)}
@@ -415,6 +515,7 @@ export default function GameFilters({
         }
       >
         {dateGroup(draft, applyToDraft)}
+        {venueGroup(draft, applyToDraft)}
         {timeGroup(draft, applyToDraft)}
         {formatGroup(draft, applyToDraft)}
         {areaGroup(draft, applyToDraft)}
