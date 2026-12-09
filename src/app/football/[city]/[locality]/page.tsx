@@ -129,7 +129,7 @@ export default async function LocalityPage({ params }: Params) {
             <Link
               key={o.slug}
               href={`/football/${c.slug}/${o.slug}`}
-              className="rounded-lg border border-white/10 bg-[#141414] px-4 py-2 text-xs font-medium text-zinc-300 hover:border-[#c8f135]/60 hover:text-white transition-colors"
+              className="rounded-lg border border-white/10 bg-[#141414] px-4 py-2 text-xs font-medium text-zinc-300 hover:border-[#c8f135]/60 hover:text-white transition-all duration-200 ease-out hover:shadow-[0_6px_14px_rgba(0,0,0,0.5),0_0_12px_rgba(200,241,53,0.25)] motion-safe:hover:-translate-y-1 active:translate-y-0 active:scale-95"
             >
               {o.name} <span className="font-mono text-zinc-500">({o.upcomingCount})</span>
             </Link>
