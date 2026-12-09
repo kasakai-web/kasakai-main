@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Terms & Conditions — Kasa Kai",
+  title: "Terms & Conditions",
+  alternates: { canonical: "/terms" },
   description: "Terms and conditions for using the Kasa Kai football platform.",
 };
 
@@ -208,7 +209,7 @@ export default function TermsPage() {
                 <Link href="/privacy" className="legal-footer-link">→ Privacy Policy</Link>
               </div>
               <p style={{ marginTop: 24, fontSize: 12, color: "var(--muted)", letterSpacing: "0.04em" }}>
-                © {new Date().getFullYear()} Kasa Kai. Kasa Kai is operated by TDKR Technology.
+                © {new Date().getFullYear()} Kasa Kai. Kasa Kai is operated by TDKR Technologies Private Limited.
               </p>
             </main>
           </div>

@@ -12,7 +12,7 @@
 
 /* ═══════════════════════════ HERO ═══════════════════════════ */
 .ab-hero {
-  padding-top: calc(var(--nav-h) + clamp(48px, 6vw, 88px));
+  padding-top: clamp(48px, 6vw, 88px);
 }
 
 .ab-hero-inner {

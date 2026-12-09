@@ -1,0 +1,172 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Train } from "lucide-react";
+import { SeoShell } from "@/components/seo/SeoShell";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { GameList } from "@/components/seo/GameList";
+import { GameGrid } from "@/components/seo/GameCard";
+import { VenueCard } from "@/components/seo/VenueCard";
+import { LocalityTabs } from "@/components/seo/LocalityTabs";
+import {
+  SITE, breadcrumbLd, gameEventsLd, getLocalityPage, priceText, toCard,
+} from "@/utils/seoData";
+
+/**
+ * /football/<city>/<locality> — "Football games in Sector 62, Gurgaon".
+ * One template makes every locality page; the list lives in the backend's
+ * utils/localities.js. Server-rendered and cached for 10 minutes (ISR).
+ */
+export const revalidate = 600;
+export async function generateStaticParams() {
+  return []; // rendered on first visit, then cached — none at build time
+}
+
+type Params = { params: Promise<{ city: string; locality: string }> };
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { city, locality } = await params;
+  const data = await getLocalityPage(city, locality);
+  if (!data) return {};
+  const where = `${data.locality.name}, ${data.city.label}`;
+  const price = priceText(data.priceRange);
+  const title = `Football Games in ${where} — Book a Spot`;
+  const description =
+    `Join football games in ${where}. ${data.games.length > 1 ? `${data.games.length} upcoming` : "Upcoming"} ` +
+    `${data.formats.length ? data.formats.join(", ") + " " : ""}games at local turfs${price ? `, typically ${price} a spot` : ""}. Come solo — we balance the teams.`;
+  const url = `${SITE}/football/${data.city.slug}/${data.locality.slug}`;
+  return {
+    title: { absolute: `${title} | Kasa Kai` },
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, type: "website", siteName: "Kasa Kai" },
+  };
+}
+
+export default async function LocalityPage({ params }: Params) {
+  const { city, locality } = await params;
+  const data = await getLocalityPage(city, locality);
+  if (!data) notFound();
+
+  const { locality: loc, city: c } = data;
+  const price = priceText(data.priceRange);
+  const crumbs = [
+    { name: "Home", href: "/" },
+    { name: `Football in ${c.label}`, href: `/football/${c.slug}` },
+    { name: loc.name, href: `/football/${c.slug}/${loc.slug}` },
+  ];
+  const ld = [
+    breadcrumbLd(crumbs),
+    ...gameEventsLd(data.games, (g) => ({ name: g.venue?.name || loc.name, address: loc.name, city: c.label })),
+  ];
+
+  return (
+    <SeoShell ld={ld}>
+      <div>
+        <Breadcrumbs items={crumbs} />
+        <div className="mb-4">
+          <LocalityTabs city={c.slug} active={loc.slug} />
+        </div>
+        <section className="rounded-xl border border-white/10 bg-[#141414] p-6 md:p-8 space-y-4">
+          <div className="text-xs font-semibold text-[#c8f135]">{c.label} · Locality guide</div>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight text-balance">
+            Football Games in {loc.name}, {c.label}
+          </h1>
+          <p className="text-sm sm:text-base leading-relaxed text-zinc-300 max-w-2xl">{loc.intro}</p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs text-zinc-400">
+            {loc.transitNote && (
+              <div className="flex items-center gap-1.5">
+                <Train className="h-3.5 w-3.5 text-[#c8f135]" aria-hidden="true" />
+                <span>{loc.transitNote}</span>
+              </div>
+            )}
+            {data.formats.length > 0 && (
+              <div>Formats: <span className="text-zinc-200 font-medium">{data.formats.join(" / ")}</span></div>
+            )}
+            {price && <div>Typical spot: <span className="font-mono text-zinc-200 font-medium">{price}</span></div>}
+          </div>
+        </section>
+      </div>
+
+      <section aria-labelledby="games-heading" className="space-y-5">
+        <h2 id="games-heading" className="text-xl sm:text-2xl font-bold text-white">Upcoming Games in {loc.name}</h2>
+        {data.games.length > 0 ? (
+          <GameList games={data.games.map(toCard)} areaName={loc.name} />
+        ) : (
+          <div className="rounded-xl border border-white/10 bg-[#141414] p-6 space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">No games listed right now</p>
+            <p className="text-sm text-zinc-400 max-w-xl">
+              There are no open games in {loc.name} at the moment. These are the closest games coming up in {c.label}.
+            </p>
+          </div>
+        )}
+        {data.nearbyGames.length > 0 && (
+          <div className={data.games.length ? "border-t border-white/10 pt-8 space-y-4" : "space-y-4"}>
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-white">More Games Near {loc.name}</h3>
+              <Link href={`/football/${c.slug}`} className="text-xs font-semibold text-[#c8f135] hover:underline">
+                All {c.label} games →
+              </Link>
+            </div>
+            <GameGrid games={data.nearbyGames.slice(0, data.games.length ? 3 : 6).map(toCard)} />
+          </div>
+        )}
+      </section>
+
+      {data.venues.length > 0 && (
+        <section aria-labelledby="venues-heading" className="border-t border-white/10 pt-10 space-y-5">
+          <h2 id="venues-heading" className="text-xl font-bold text-white">Football Turfs in {loc.name}</h2>
+          <div className="grid gap-5 md:grid-cols-2">
+            {data.venues.map((v) => <VenueCard key={v.slug} venue={v} />)}
+          </div>
+        </section>
+      )}
+
+      <section className="border-t border-white/10 pt-10 space-y-4">
+        <h2 className="text-lg font-bold text-white">Other Localities in {c.label}</h2>
+        <div className="flex flex-wrap gap-2.5">
+          {data.otherLocalities.map((o) => (
+            <Link
+              key={o.slug}
+              href={`/football/${c.slug}/${o.slug}`}
+              className="rounded-lg border border-white/10 bg-[#141414] px-4 py-2 text-xs font-medium text-zinc-300 hover:border-[#c8f135]/60 hover:text-white transition-colors"
+            >
+              {o.name} <span className="font-mono text-zinc-500">({o.upcomingCount})</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="border-t border-white/10 pt-10 space-y-5">
+        <h2 className="text-lg font-bold text-white">Football in {loc.name}: FAQ</h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Faq q={`Can I join a football game in ${loc.name} on my own?`}>
+            Yes. Most players book a single spot and come solo. Teams are balanced before kick-off, so you do not need to bring a group.
+          </Faq>
+          {price && (
+            <Faq q={`How much does a game cost in ${loc.name}?`}>
+              A spot in {loc.name} typically costs {price} per player{data.formats.length ? `, depending on the format (${data.formats.join(", ")})` : ""} and the time of the game.
+            </Faq>
+          )}
+          {data.formats.length > 0 && (
+            <Faq q={`Which formats are played in ${loc.name}?`}>
+              Games here are played as {data.formats.join(", ")}. Each game card shows its format, time and how many spots are left.
+            </Faq>
+          )}
+          <Faq q="How do I book?">
+            Press Book Spot on any game. You sign in, confirm your spot, and the game appears in your dashboard.
+          </Faq>
+        </div>
+      </section>
+    </SeoShell>
+  );
+}
+
+function Faq({ q, children }: { q: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-white/10 bg-[#141414] p-5 space-y-2">
+      <h3 className="text-sm font-bold text-white">{q}</h3>
+      <p className="text-xs leading-relaxed text-zinc-400">{children}</p>
+    </div>
+  );
+}

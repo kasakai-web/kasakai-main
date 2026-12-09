@@ -432,6 +432,41 @@ body::after {
     linear-gradient(160deg, #141814 0%, #0e100e 100%);
 }
 
+/* Booked strip — full-bleed lime header on a card the player is playing in.
+   Negative margins cancel the card padding (overridden per breakpoint below). */
+.event-card.has-booked-strip,
+.event-card.has-booked-strip:hover {
+  border-color: rgba(200,255,62,.55);
+  border-left-color: rgba(200,255,62,.55);
+}
+.booked-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin: -18px -18px 0;
+  padding: 9px 18px;
+  background: var(--lime);
+  color: #0a0a0a;
+  font-family: var(--body); /* DM Mono stops at 500 — Barlow 800 loaded in globals.css */
+  font-weight: 800;
+  line-height: 1;
+}
+.booked-strip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.booked-strip-kickoff {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 /* Status-based left accent + subtle card tint */
 .event-card.confirmed {
   border-left-color: rgba(74,222,128,.6);
@@ -3376,6 +3411,10 @@ body::after {
     gap: 12px;
     border-left-width: 3px;
   }
+  .booked-strip {
+    margin: -15px -14px 0;
+    padding: 9px 14px;
+  }
 
   /* Header: force single row — scale fonts down instead of wrapping */
   .card-header {
@@ -3477,6 +3516,9 @@ body::after {
 @media (max-width: 400px) {
   .events-grid { gap: 10px; }
   .event-card { padding: 13px 12px; gap: 10px; }
+  .booked-strip { margin: -13px -12px 0; padding: 8px 12px; }
+  .booked-strip-label { font-size: 10px; gap: 5px; }
+  .booked-strip-kickoff { font-size: 11px; }
 
   /* Header stays one row — shrink badges further on tiny phones */
   .card-header { flex-wrap: nowrap; gap: 4px; align-items: center; }

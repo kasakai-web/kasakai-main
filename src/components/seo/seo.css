@@ -1,0 +1,62 @@
+/* Utilities are imported UNLAYERED on purpose: globals.css resets
+   `* { margin: 0; padding: 0 }` outside any layer, and an unlayered rule beats
+   every layered one, so layered p-6 / mx-auto / space-y-* would do nothing. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+
+/* The SEO city / locality / venue pages only (SEO_Locality_Venue_Pages_PRD.md
+   §4.8). The font variables are set by next/font on the .seo wrapper in
+   SeoShell, so these utilities resolve only inside it. */
+@theme inline {
+  --font-display: var(--cond);
+  --font-sans: var(--body);
+  --font-mono: var(--mono);
+}
+
+.seo {
+  background: #090909;
+  color: #f4efe8;
+}
+.seo h1, .seo h2, .seo h3 { font-family: var(--font-display); }
+
+/* Popups (game details, login to book): fade + rise in, fade out. Browsers
+   without @starting-style just open them instantly, as before. */
+dialog.kk-pop,
+dialog.kk-pop::backdrop {
+  opacity: 0;
+  transition: opacity 220ms ease, transform 220ms ease, overlay 220ms allow-discrete, display 220ms allow-discrete;
+}
+dialog.kk-pop { transform: translateY(12px) scale(0.98); }
+dialog.kk-pop[open],
+dialog.kk-pop[open]::backdrop { opacity: 1; }
+dialog.kk-pop[open] { transform: none; }
+@starting-style {
+  dialog.kk-pop[open],
+  dialog.kk-pop[open]::backdrop { opacity: 0; }
+  dialog.kk-pop[open] { transform: translateY(12px) scale(0.98); }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.kk-pop, dialog.kk-pop::backdrop { transition: none; transform: none; }
+}
+
+/* The dashboard's filter bar (dashboard/browse.css) in this site's look: lime
+   #c8f135 and the locality pills' chip style (LocalityTabs). --lime is set on <body>, not
+   .seo, because the filter sheet is portalled to <body>. */
+body:has(.seo) { --lime: #c8f135; }
+.seo .kk-date-strip { background: #141414; border-color: rgb(255 255 255 / .1); border-radius: 16px; }
+.seo .kk-date-seg.is-on { background: #c8f135; box-shadow: none; }
+.seo .kk-date-seg-hint { font-family: var(--mono); }
+.seo .kk-chip {
+  min-height: 34px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #d4d4d8;
+  background: #141414;
+  border-color: rgb(255 255 255 / .1);
+}
+.seo .kk-chip:hover { color: #fff; border-color: rgb(200 241 53 / .6); }
+.seo .kk-chip.is-active { color: #000; background: #c8f135; border-color: #c8f135; font-weight: 600; }
+.seo .kk-chip-filters { color: #fff; font-weight: 700; }
+.seo .kk-chip-clear { color: var(--coral); background: none; border-color: transparent; }
