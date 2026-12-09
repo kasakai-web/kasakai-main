@@ -192,6 +192,8 @@ export type GameCardData = {
   listFee: number | null;
   /** "Ends after 3 more seats or tonight 8 pm — then ₹250" (utils/earlyBird#expiryLine). */
   earlyNote: string | null;
+  /** "tonight, 8:00 PM" — when the early price's tier closes, else kick-off (the latest it can last). */
+  earlyUntil: string | null;
   totalSlots: number;
   spotsLeft: number;
   dateLabel: string;
@@ -217,11 +219,30 @@ function dayTag(iso: string): GameCardData["dayTag"] {
   return null;
 }
 
+/** "tonight, 8:00 PM" / "tomorrow, 8:00 PM" / "Sat, 8:00 PM" (this week) / "12 Dec, 8:00 PM" (IST), or null once past. */
+function untilLabel(iso: string | null | undefined): string | null {
+  const at = iso ? new Date(iso) : null;
+  if (!at || isNaN(at.getTime()) || at.getTime() <= Date.now()) return null;
+  const day = isoDay.format(at);
+  const hour = Number(at.toLocaleString("en-GB", { timeZone: IST, hour: "2-digit", hour12: false }));
+  const when = day === isoDay.format(new Date()) ? (hour >= 17 ? "tonight" : "today")
+    : day === isoDay.format(new Date(Date.now() + 86_400_000)) ? "tomorrow"
+    : at.getTime() - Date.now() < 6 * 86_400_000 ? at.toLocaleDateString("en-IN", { timeZone: IST, weekday: "short" })
+    : at.toLocaleDateString("en-IN", { timeZone: IST, day: "numeric", month: "short" });
+  return `${when}, ${timeLabel(iso!)}`;
+}
+
 const shiftedTime = (iso: string, mins: number) => timeFmt.format(new Date(new Date(iso).getTime() + mins * 60_000)).toUpperCase();
+
+/** The early-bird price in rupees while one sells, else null. The card and the JSON-LD offer both use it, so Google sees the price people see. */
+function earlyFeeOf(g: SeoGame): number | null {
+  const early = g.pricingInfo ? { ...g.pricingInfo, ladder: [] } : null;
+  return isEarlyPrice(early) ? Math.round(early.currentPricePaise / 100) : null;
+}
 
 export function toCard(g: SeoGame): GameCardData {
   const early = g.pricingInfo ? { ...g.pricingInfo, ladder: [] } : null;
-  const earlyFee = isEarlyPrice(early) ? Math.round(early.currentPricePaise / 100) : null;
+  const earlyFee = earlyFeeOf(g);
   return {
     id: g.id,
     title: g.title,
@@ -229,6 +250,8 @@ export function toCard(g: SeoGame): GameCardData {
     fee: earlyFee ?? g.fee,
     listFee: earlyFee === null ? null : g.fee,
     earlyNote: earlyFee === null ? null : expiryLine(early),
+    // A tier with no close time sells until its seats go or the game starts, so kick-off is its end time.
+    earlyUntil: earlyFee === null ? null : untilLabel(early?.closesAt ?? g.scheduledAt),
     totalSlots: g.totalSlots,
     spotsLeft: g.spotsLeft,
     dateLabel: dateLabel(g.scheduledAt),
@@ -282,7 +305,7 @@ export function gameEventsLd(games: SeoGame[], place: (g: SeoGame) => { name: st
       organizer: { "@type": "Organization", name: "Kasa Kai", url: SITE },
       offers: {
         "@type": "Offer",
-        price: g.fee,
+        price: earlyFeeOf(g) ?? g.fee,
         priceCurrency: "INR",
         availability: g.spotsLeft > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
         url: g.venue ? `${SITE}/venue/${g.venue.slug}` : SITE,
