@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight } from "lucide-react";
 import { HERO_STATS } from "@/config/landing";
 import { useIsLoggedIn } from "@/hooks/useIsLoggedIn";
 import { enterHref } from "./authLinks";
+import { Discover } from "@/components/seo/Discover";
 
 const scrollTo = (id: string) => () =>
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -23,14 +24,15 @@ export function LandingHero({ liveCount }: { liveCount: number | null }) {
         </h1>
 
         <p className="lp-lead">
-          Join organised games and experiences near you. Come solo, meet great
-          people, and leave with a plan for next week.
+          Join organised football games at turfs across Mumbai and Gurgaon.
+          Come solo, meet great people, and leave with a plan for next week.
         </p>
 
         <div className="lp-hero-actions">
-          <button type="button" className="lp-btn lp-btn-solid" onClick={scrollTo("events")}>
-            Find a game <ArrowRight size={18} />
-          </button>
+          <Discover
+            className="lp-btn lp-btn-solid"
+            label={<>Discover <ArrowRight size={18} /></>}
+          />
           <button type="button" className="lp-link lp-link-muted" onClick={scrollTo("how-it-works")}>
             See how it works <ArrowDown size={16} />
           </button>

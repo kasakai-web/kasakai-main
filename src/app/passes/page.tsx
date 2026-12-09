@@ -3,8 +3,8 @@ import { connection } from "next/server";
 import "../landing.css";
 import "./passes.css";
 
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
+import { SeoNav } from "@/components/seo/SeoNav";
+import { SeoFooter } from "@/components/seo/SeoFooter";
 import { PassesHero } from "@/components/passes/PassesHero";
 import { PassValue } from "@/components/passes/PassValue";
 import { PassPricing } from "@/components/passes/PassPricing";
@@ -21,7 +21,8 @@ import { getPassPlans } from "@/utils/passCatalogue";
 // result shows, which is the one place on the page that cannot carry a caveat
 // beside it.
 export const metadata = {
-  title: "Football Passes — Kasa Kai",
+  title: "Football Passes",
+  alternates: { canonical: "/passes" },
   description:
     "Play more football on one payment. A Kasa Kai pass covers your entry to the games it applies to — come solo, we arrange the rest.",
 };
@@ -64,7 +65,7 @@ export default async function PassesPage() {
 
   return (
     <>
-      <Header />
+      <SeoNav />
       <main className="lp">
         <PassesHero />
         <PassValue />
@@ -80,7 +81,7 @@ export default async function PassesPage() {
         <PassCommunity />
         <PassCta canBuy={live} />
       </main>
-      <Footer />
+      <SeoFooter />
     </>
   );
 }

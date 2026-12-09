@@ -1,75 +1,85 @@
-"use client";
+import type { Metadata } from "next";
+import { SeoNav } from "@/components/seo/SeoNav";
+import { SeoFooter } from "@/components/seo/SeoFooter";
+import { HomeCityLinks } from "@/components/seo/HomeCityLinks";
+import { HomePopularTurfs } from "@/components/seo/HomePopularTurfs";
+import { buildApiUrl } from "@/utils/api";
+import { SITE, jsonLd } from "@/utils/seoData";
+import { CONTACT_EMAIL, LANDING_FAQS } from "@/config/landing";
+import type { PublicGame } from "@/hooks/usePublicGames";
+import HomeClient from "./HomeClient";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { getSession } from "@/utils/api";
-import "./landing.css";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
-import { LandingHero } from "@/components/landing/LandingHero";
-import { UpcomingGames } from "@/components/landing/UpcomingGames";
-import { ExperiencesSection } from "@/components/landing/ExperiencesSection";
-import { StepsSection } from "@/components/landing/StepsSection";
-import { MonthlyPassSection } from "@/components/landing/MonthlyPassSection";
-import { CommunitySection } from "@/components/landing/CommunitySection";
-import { LandingFaq } from "@/components/landing/LandingFaq";
-import { HostCtaSection } from "@/components/landing/HostCtaSection";
-import { RazorpayTrustSection } from "@/components/sections/RazorpayTrustSection";
-import { usePageRestoreKey } from "@/hooks/usePageRestoreKey";
-import { usePublicGames } from "@/hooks/usePublicGames";
-import { useRevealAnimation } from "@/hooks/useRevealAnimation";
+// The home page as on main (HomeClient), inside the site-wide navbar and footer.
+// HomeClient is a client component, so the (async, server) footer is added here.
+// The games are fetched here for the hero's "N games coming up" count; cached 10 minutes like the SEO pages.
+export const revalidate = 600;
 
-/**
- * The page itself holds no state — it exists to remount everything below it
- * when the browser gives this page back out of its back/forward cache. See
- * usePageRestoreKey: a thawed page runs no effects on its own, so arriving
- * back here would otherwise show a snapshot of whatever was true when the
- * visitor left. Keep this component free of hooks that belong to the page.
- */
-export default function Home() {
-  const restoreKey = usePageRestoreKey();
+// Title, description and share image come from layout.tsx / opengraph-image.tsx.
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
-  return <LandingPage key={restoreKey} isRestore={restoreKey > 0} />;
+// Structured data for Google: who we are, the site, and the FAQ shown on the page.
+const LD = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Kasa Kai",
+    alternateName: "KasaKai",
+    legalName: "TDKR Technologies Private Limited",
+    url: `${SITE}/`,
+    logo: `${SITE}/kasa-kai-logo.jpg`,
+    email: CONTACT_EMAIL,
+    areaServed: [
+      { "@type": "City", name: "Mumbai" },
+      { "@type": "City", name: "Gurgaon" },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Kasa Kai",
+    alternateName: "KasaKai",
+    url: `${SITE}/`,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: LANDING_FAQS.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: { "@type": "Answer", text: f.answer },
+    })),
+  },
+];
+
+async function upcomingGames(): Promise<PublicGame[] | undefined> {
+  try {
+    const res = await fetch(buildApiUrl("/games/public"), {
+      cache: "force-cache",
+      next: { revalidate: 600 },
+      signal: AbortSignal.timeout(10_000),
+    });
+    const body = await res.json();
+    if (!body?.success) return undefined;
+    // Same order as usePublicGames.
+    return [...(body.data || [])].sort(
+      (a: PublicGame, b: PublicGame) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime(),
+    );
+  } catch {
+    return undefined; // backend down: the browser fetches them, as before
+  }
 }
 
-function LandingPage({ isRestore }: { isRestore: boolean }) {
-  // Drives the .reveal classes used by RazorpayTrustSection — without it that
-  // section's card stays at opacity 0.
-  useRevealAnimation();
-
-  // The games feed is fetched once here and handed down, so the hero's count and
-  // the grid below it are always describing the same set of games.
-  const { games, loading, error } = usePublicGames();
-
-  // Only on a genuine arrival. A remount triggered by coming BACK here is not
-  // one — the visitor was reading somewhere down the page when they left, so
-  // throwing them to the top would trade one annoyance for another.
-  useEffect(() => {
-    if (!isRestore) window.scrollTo(0, 0);
-  }, [isRestore]);
-
-  // A signed-in player has no use for the pitch — send them straight to browse.
-  const router = useRouter();
-  useEffect(() => {
-    const { token, role, userId } = getSession();
-    if (token && role === "player" && userId) router.replace("/dashboard");
-  }, [router]);
-
+export default async function Home() {
   return (
     <>
-      <Header />
-      <main className="lp">
-        <LandingHero liveCount={loading || error ? null : games.length} />
-        <UpcomingGames games={games} loading={loading} error={error} />
-        <ExperiencesSection />
-        <StepsSection />
-        <MonthlyPassSection />
-        <CommunitySection />
-        <RazorpayTrustSection />
-        <LandingFaq />
-        <HostCtaSection />
-      </main>
-      <Footer />
+      {LD.map((item, i) => (
+        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(item) }} />
+      ))}
+      <SeoNav />
+      <HomeClient initialGames={await upcomingGames()} cityLinks={<><HomeCityLinks /><HomePopularTurfs /></>} />
+      <SeoFooter />
     </>
   );
 }

@@ -1,0 +1,142 @@
+import Link from "next/link";
+import { Calendar, Clock, MapPin, Repeat } from "lucide-react";
+import type { GameCardData } from "@/utils/seoData";
+import { BookButton } from "./BookButton";
+import { GameDetails } from "./GameDetails";
+
+/**
+ * One upcoming game, as a ticket (the "new ui" design): date block + kick-off + format,
+ * venue, chips, how full, then a torn edge with the price and Book. A tap anywhere opens details.
+ * No booked strip or "played with you before" row: the public pages never carry player identities.
+ */
+export function GameCard({ game }: { game: GameCardData }) {
+  const full = game.spotsLeft <= 0;
+  const almostFull = game.spotsLeft <= 3;
+  const joined = Math.max(0, game.totalSlots - game.spotsLeft);
+  const filledPct = game.totalSlots > 0 ? Math.min(100, (joined / game.totalSlots) * 100) : 0;
+  // dayKey is the IST "YYYY-MM-DD", so reading it as UTC gives the IST weekday on server and browser alike.
+  const day = new Date(`${game.dayKey}T00:00:00Z`);
+  const weekday = day.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }).toUpperCase();
+  const [clock, ampm] = game.timeLabel.split(" ");
+
+  return (
+    <article className="group relative flex flex-col rounded-3xl border border-[#c8f135]/30 bg-[#141414] shadow-lg transition-all duration-300 ease-out hover:z-20 hover:border-[#c8f135] hover:shadow-[0_20px_48px_rgba(0,0,0,0.7),0_0_40px_rgba(200,241,53,0.35)] motion-safe:hover:-translate-y-1.5 motion-safe:hover:scale-[1.02] active:border-[#c8f135] active:duration-100 motion-safe:active:translate-y-0 motion-safe:active:scale-[0.97]">
+      <GameDetails game={game} />
+
+      <div className="flex-1 p-5">
+        <div className="flex items-center gap-4">
+          <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl border border-white/10 bg-[#0e0e0e] leading-none">
+            <span className="text-xl font-black text-white tabular-nums">{day.getUTCDate()}</span>
+            <span className="mt-1 text-[10px] font-bold tracking-wider text-zinc-400">{weekday}</span>
+          </div>
+          <div className="min-w-0 flex-1 font-mono text-2xl font-black tracking-tight text-white tabular-nums">
+            {clock}
+            {ampm && <span className="ml-1 text-xs font-bold text-zinc-400">{ampm}</span>}
+          </div>
+          <div className="shrink-0 rounded-xl border border-white/10 bg-[#0e0e0e] px-3 py-1.5 text-center leading-none">
+            <div className="font-mono text-base font-black text-[#c8f135]">{game.format}</div>
+            <div className="mt-1 text-[9px] font-bold tracking-wider text-zinc-500">FORMAT</div>
+          </div>
+        </div>
+
+        <h3 className="mt-4 flex items-center gap-2 text-lg font-extrabold leading-tight tracking-tight text-white">
+          <MapPin className="h-4 w-4 shrink-0 text-zinc-400" aria-hidden="true" />
+          {game.venue ? (
+            <Link href={`/venue/${game.venue.slug}`} className="relative z-10 truncate transition-colors hover:text-[#c8f135]">
+              {game.venue.name}
+            </Link>
+          ) : (
+            <span className="truncate">{game.title}</span>
+          )}
+        </h3>
+        {game.locality && (
+          <Link
+            href={game.locality.href}
+            className="relative z-10 ml-6 mt-0.5 inline-block text-xs text-zinc-400 underline-offset-4 hover:text-[#c8f135] hover:underline"
+          >
+            {game.locality.name}
+          </Link>
+        )}
+
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          {game.listFee !== null && (
+            <span className="inline-flex items-center gap-1 rounded-md border border-[#c8f135]/50 bg-[#c8f135]/10 px-2 py-0.5 text-[11px] font-bold text-[#c8f135]">
+              <span aria-hidden="true">🐦</span> Early bird
+            </span>
+          )}
+          {game.dayTag && (
+            <span
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                game.dayTag === "Today"
+                  ? "border-[#ff7849]/50 text-[#ff7849]"
+                  : "border-[#a3e635]/40 text-[#a3e635]"
+              }`}
+            >
+              <Calendar className="h-3 w-3" aria-hidden="true" />
+              {game.dayTag}
+            </span>
+          )}
+          {game.isDaily && (
+            <span className="inline-flex items-center gap-1 rounded-md border border-[#38bdf8]/40 px-2 py-0.5 text-[11px] font-medium text-[#38bdf8]">
+              <Repeat className="h-3 w-3" aria-hidden="true" />
+              Daily
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1 rounded-md border border-white/15 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
+            <Clock className="h-3 w-3" aria-hidden="true" />
+            {game.durationMins} min
+          </span>
+          {typeof game.distanceKm === "number" && (
+            <span className="rounded-md border border-[#c8f135]/30 px-2 py-0.5 font-mono text-[11px] font-bold text-[#c8f135] tabular-nums">
+              {game.distanceKm} km
+            </span>
+          )}
+        </div>
+
+        <div className="mt-4 rounded-2xl border border-white/10 bg-[#0e0e0e] p-3">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div
+              className={`h-full rounded-full ${almostFull ? "bg-[#ff5a36]" : "bg-[#c8f135]"}`}
+              style={{ width: `${filledPct}%` }}
+            />
+          </div>
+          <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-zinc-400 tabular-nums">
+            <span>{joined} of {game.totalSlots} joined</span>
+            <span className="text-zinc-600" aria-hidden="true">·</span>
+            <span className={`font-bold ${almostFull ? "text-[#ff7849]" : "text-zinc-200"}`}>
+              {full ? "Full · waitlist open" : `${game.spotsLeft} ${game.spotsLeft === 1 ? "spot" : "spots"} left`}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Ticket tear: two notches in the page colour (seo.css body #090909) joined by a dashed line. */}
+      <div className="relative" aria-hidden="true">
+        <span className="absolute -left-[9px] top-1/2 h-4 w-4 -translate-y-1/2 rounded-full border-r border-[#c8f135]/30 bg-[#090909]" />
+        <span className="absolute -right-[9px] top-1/2 h-4 w-4 -translate-y-1/2 rounded-full border-l border-[#c8f135]/30 bg-[#090909]" />
+        <div className="mx-5 border-t border-dashed border-white/15" />
+      </div>
+
+      <div className="flex items-center justify-between gap-3 p-5">
+        <div className="min-w-0">
+          <div className="flex items-baseline gap-2 font-mono tabular-nums">
+            <span className="text-3xl font-black tracking-tight text-white">{game.fee > 0 ? `₹${game.fee}` : ""}</span>
+            {game.listFee !== null && (
+              <s className="text-lg font-bold text-zinc-300 decoration-[#ff5a36] decoration-2">
+                <span className="sr-only">was </span>₹{game.listFee}
+              </s>
+            )}
+          </div>        </div>
+        <BookButton gameId={game.id} full={full} pill />
+      </div>
+    </article>
+  );
+}
+
+export function GameGrid({ games }: { games: GameCardData[] }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {games.map((g) => <GameCard key={g.id} game={g} />)}
+    </div>
+  );
+}

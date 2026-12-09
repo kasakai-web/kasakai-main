@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Privacy Policy — Kasa Kai",
+  title: "Privacy Policy",
+  alternates: { canonical: "/privacy" },
   description: "How Kasa Kai collects, uses, and protects your personal data.",
 };
 
@@ -212,7 +213,7 @@ export default function PrivacyPolicyPage() {
                 <Link href="/refund-policy" className="legal-footer-link">→ Refund Policy</Link>
               </div>
               <p style={{ marginTop: 24, fontSize: 12, color: "var(--muted)", letterSpacing: "0.04em" }}>
-                © {new Date().getFullYear()} Kasa Kai. Kasa Kai is operated by TDKR Technology.
+                © {new Date().getFullYear()} Kasa Kai. Kasa Kai is operated by TDKR Technologies Private Limited.
               </p>
             </main>
           </div>

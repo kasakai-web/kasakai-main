@@ -48,8 +48,11 @@ const REQUEST_TIMEOUT_MS = 15_000;
  * one place that decision lives, rather than every effect on the page growing
  * its own `pageshow` listener.
  */
-export function usePublicGames(): State {
-  const [state, setState] = useState<State>({ games: [], loading: true, error: null });
+export function usePublicGames(initial?: PublicGame[]): State {
+  // `initial` = the games the server put in the HTML (app/page.tsx); still refreshed below.
+  const [state, setState] = useState<State>(
+    initial ? { games: initial, loading: false, error: null } : { games: [], loading: true, error: null },
+  );
 
   useEffect(() => {
     let cancelled = false;

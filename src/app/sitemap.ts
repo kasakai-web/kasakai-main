@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { buildApiUrl } from "@/utils/api";
+import { getSeoSitemap } from "@/utils/seoData";
 
 /**
  * /sitemap.xml: the public pages of the player site, plus the upcoming public
@@ -36,6 +37,21 @@ async function upcomingGames(): Promise<MetadataRoute.Sitemap> {
   }
 }
 
+// The SEO city, locality and venue pages, with the date their data last changed.
+async function seoPages(): Promise<MetadataRoute.Sitemap> {
+  try {
+    const map = await getSeoSitemap();
+    const lm = (d: string | null) => (d ? { lastModified: new Date(d) } : {});
+    return [
+      ...map.cities.map((c) => ({ url: `${SITE}/football/${c.slug}`, ...lm(c.lastModified), changeFrequency: "daily" as const, priority: 0.8 })),
+      ...map.localities.map((l) => ({ url: `${SITE}/football/${l.city}/${l.slug}`, ...lm(l.lastModified), changeFrequency: "daily" as const, priority: 0.8 })),
+      ...map.venues.map((v) => ({ url: `${SITE}/venue/${v.slug}`, ...lm(v.lastModified), changeFrequency: "daily" as const, priority: 0.7 })),
+    ];
+  } catch {
+    return [];
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${SITE}/`, changeFrequency: "weekly", priority: 1 },
@@ -45,6 +61,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/terms`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE}/refund-policy`, changeFrequency: "yearly", priority: 0.3 },
+    ...(await seoPages()),
     ...(await upcomingGames()),
   ];
 }

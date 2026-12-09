@@ -13,7 +13,7 @@
 
 /* ═══════════════════════════ HERO ═══════════════════════════ */
 .pa-hero {
-  padding-top: calc(var(--nav-h) + clamp(48px, 6vw, 88px));
+  padding-top: clamp(48px, 6vw, 88px);
 }
 
 .pa-hero-inner {
@@ -137,7 +137,7 @@
 }
 
 /* ═══════════════════════════ PRICING ═══════════════════════════ */
-/* The comparison table links back up here, and the navbar is fixed. */
+/* The comparison table links back up here, and the navbar is sticky. */
 .pa-pricing { scroll-margin-top: var(--nav-h); }
 
 .pa-pricing-head {

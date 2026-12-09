@@ -46,6 +46,8 @@ export interface EventCardProps {
   formatChangedOptOut?: boolean;
   onRejoin?: () => void;
   date: string;
+  /** Full kickoff datetime — drives the "Kick-off in …" line on a booked card. */
+  startsAt?: string;
   time: string;
   format: string;
   repeat?: GameRepeat | null;
@@ -132,6 +134,7 @@ export function EventCard({
   formatChangedOptOut = false,
   onRejoin,
   date,
+  startsAt,
   time,
   format,
   repeat = null,
@@ -179,7 +182,7 @@ export function EventCard({
   // The struck price is the list price the ladder is measured against.
   const listPrice = earlyPrice !== null && pricingInfo ? Math.round(pricingInfo.listPricePaise / 100) : fee;
   const earlyNote = earlyPrice !== null ? expiryLine(pricingInfo) : null;
-  // "9 more needed" / "Minimum reached" — never shown beside an early-bird badge.
+  // "Minimum reached" — never shown beside an early-bird badge.
   const confirmTag = !isCancelled && !isAwaiting ? confirmLabel(confirmInfo) : null;
   const codes = offerable ? (codeOffers || []).filter((o) => o.code && o.savingPaise > 0) : [];
   // Read the clock once per mount: render must stay pure, and a card's "Today" has
@@ -214,7 +217,6 @@ export function EventCard({
   if (!isRegistered && !isWaitlisted && !isCancelled && requestStatus === "pending") badges.push({ key: "req", node: <span className="registered-badge waitlisted-badge">⏳ Requested</span> });
   if (!isRegistered && !isWaitlisted && !isCancelled && requestStatus === "approved_unpaid") badges.push({ key: "approved", node: <span className="registered-badge waitlist-approved-badge">✅ Approved — pay to lock</span> });
   if (isRegistered && !isCancelled && optedOut) badges.push({ key: "optout", node: <span className="registered-badge waitlisted-badge">↩ Not attending</span> });
-  if (isRegistered && !isCancelled && !optedOut) badges.push({ key: "reg", node: <span className="registered-badge">✓ Registered</span> });
   if (isRegistered && isCancelled) badges.push({ key: "was", node: <span className="registered-badge was-registered">Was Registered</span> });
   if (confirmTag && earlyPrice === null) {
     badges.push({
@@ -261,9 +263,30 @@ export function EventCard({
       : recommendedFor.includes("venue") ? "Your venue" : "Your time";
     badges.push({ key: "rec", node: <span className="registered-badge recommended-badge" title="Matches where and when you usually play">✦ {why}</span> });
   }
+  // Booked strip replaces the old "✓ Registered" pill. Countdown uses the mount-time
+  // clock like "Today" above, so it updates on re-render, not live.
+  const showBooked = isRegistered && !optedOut && !isCancelled && !isAwaiting && status !== "completed";
+  const kickoffLabel = (() => {
+    // Kept short so it never crowds the label on a ~340px card.
+    if (!startsAt) return `${getDateLabel()} · ${time}`;
+    const mins = Math.round((new Date(startsAt).getTime() - now) / 60_000);
+    if (mins <= 0) return "Kicked off";
+    const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+    if (d) return `Kick-off in ${d}d${h ? ` ${h}h` : ""}`;
+    return `Kick-off in ${h ? `${h}h ` : ""}${m}m`;
+  })();
 
   return (
-    <div className={`event-card ${effectiveStatus} ${isRegistered ? 'registered' : ''}`}>
+    <div className={`event-card ${effectiveStatus} ${isRegistered ? 'registered' : ''} ${showBooked ? 'has-booked-strip' : ''}`}>
+      {showBooked && (
+        <div className="booked-strip">
+          <span className="booked-strip-label">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            Booked · You&apos;re playing
+          </span>
+          <span className="booked-strip-kickoff">{kickoffLabel}</span>
+        </div>
+      )}
       {/* Header with badge and price */}
       <div className="card-header">
         <div className="header-top">

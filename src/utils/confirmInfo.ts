@@ -34,6 +34,6 @@ export function confirmLabel(info: ConfirmInfo | null | undefined): string | nul
   if (info.state === "min_reached") {
     return info.confirmsAt ? `Minimum reached · confirms ${whenLabel(info.confirmsAt)}` : "Minimum reached · confirming";
   }
-  if (info.needed > 0) return `${info.needed} more needed`;
+  // "N more needed" was dropped from player cards on purpose (1 Dec 2026).
   return null;
 }

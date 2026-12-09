@@ -1384,6 +1384,8 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
           };
         }));
         setMyGames((prev) => prev.filter((x) => x._id !== game._id));
+        // Re-read so Browse drops the game from its pinned spot now, not at the next timer tick.
+        refreshSection();
         fetchWalletBalance();
       } catch (error) {
         console.error("Failed to cancel registration", error);
@@ -1769,11 +1771,10 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
             }
           }
           showToast("success", msg, subtitle);
-          // My Games is its own page now, so confirming a booking navigates to
-          // it rather than flipping a tab. It fetches its own list on arrival —
-          // there is nothing to re-fetch from here.
-          if (section !== "my-games") {
-            router.push("/dashboard/my-games");
+          // A confirmed booking lands on Browse Games (/dashboard). It fetches its
+          // own list on arrival — there is nothing to re-fetch from here.
+          if (!isBrowse) {
+            router.push("/dashboard");
           } else {
             refreshSection();
           }
@@ -1896,6 +1897,7 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
             }),
           };
         }));
+        refreshSection(); // unpin on Browse right away
       } catch {
         showToast("error", "Failed to leave waitlist. Please try again.");
       }
@@ -2724,6 +2726,7 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
                   city={game.turf?.address?.city || 'TBC'}
                   area={(game.turf?.address as any)?.area ||undefined}
                   date={new Date(game.scheduledAt).toISOString().split('T')[0]}
+                  startsAt={game.scheduledAt}
                   time={new Date(game.scheduledAt).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })}
                   format={game.format}
                   repeat={game.repeat ?? null}

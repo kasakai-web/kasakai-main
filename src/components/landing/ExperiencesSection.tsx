@@ -14,15 +14,16 @@ export function ExperiencesSection() {
         <div>
           <div className="lp-eyebrow">More than a match</div>
           <h2 className="lp-h2">
-            Plans worth
+            Football worth
             <br />
             leaving home
             <br />
             for.
           </h2>
           <p className="lp-lead">
-            From a midweek kickabout to a big-match screening, Kasa Kai makes it
-            easy to find people who are into the same things as you.
+            From a midweek kickabout after work to a weekend game with new
+            friends, Kasa Kai makes it easy to find a football game near you and
+            the people to play it with.
           </p>
           <a href={enterHref(isLoggedIn)} className="lp-link">
             Explore the community <ArrowRight size={17} />

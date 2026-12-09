@@ -20,8 +20,14 @@ const GA_ID = ANALYTICS_ON ? process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "" : "
 // is unset, so any env without it stays out of the recordings.
 const CLARITY_ID = ANALYTICS_ON ? process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || "" : "";
 
+const SITE_TITLE = "Kasa Kai — Join Football Games Near You in Mumbai & Gurgaon";
+const SITE_DESCRIPTION =
+  "Join football games at turfs across Mumbai and Gurgaon. Pick a game near you, book your spot and come solo — we make the teams. Beginners welcome.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://kasakai.in"),
+  // www, the same as sitemap.ts, robots.ts and Search Console; Vercel 308s the
+  // bare domain there. Relative canonicals and OG URLs resolve against this.
+  metadataBase: new URL("https://www.kasakai.in"),
   applicationName: "KasaKai",
   // Google Search Console ownership of https://www.kasakai.in/ — the Google
   // sign-in consent screen's branding check reads it. Removing it un-verifies.
@@ -46,31 +52,26 @@ export const metadata: Metadata = {
     "apple-mobile-web-app-capable": "yes",
   },
   title: {
-    default: "Kasa Kai — Football Screenings, Games & Community in India",
+    default: SITE_TITLE,
     template: "%s | Kasa Kai",
   },
-  description: "India's football community platform. Watch live match screenings at top venues, join organized 5-a-side games, meet fellow fans, and book your spot — all on Kasa Kai.",
-  keywords: ["football", "live screening", "sports bar", "UCL final", "Champions League", "5-a-side", "organized football", "football community", "India", "Mumbai", "Kasa Kai"],
+  description: SITE_DESCRIPTION,
+  keywords: ["football games near me", "football in Mumbai", "football in Gurgaon", "turf football", "5-a-side football", "play football solo", "football community", "Kasa Kai", "KasaKai"],
   openGraph: {
     siteName: "Kasa Kai",
-    title: "Kasa Kai — Football Screenings, Games & Community in India",
-    description: "Watch live match screenings at top venues, join organized football games, and connect with players across India. All on Kasa Kai.",
-    url: "https://kasakai.in",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    // No `url` here: every page inherits this object, so a fixed url told
+    // previews that /about, /passes and the rest were all the home page.
+    // The image is app/opengraph-image.tsx (the SVG logo showed no picture on WhatsApp).
     type: "website",
-    images: [
-      {
-        url: "/kasa-kai-logo.svg",
-        width: 128,
-        height: 128,
-        alt: "Kasa Kai",
-      },
-    ],
+    locale: "en_IN",
   },
   twitter: {
-    card: "summary",
-    title: "Kasa Kai — Football Screenings, Games & Community",
-    description: "Watch live screenings, join organized football games, and meet fellow fans across India.",
-    images: ["/kasa-kai-logo.svg"],
+    // X falls back to og:image when twitter:image is absent.
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
 };
 
