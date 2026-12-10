@@ -11,7 +11,7 @@ export const FAQ_ITEMS: FAQItem[] = [
     id: "backout",
     question: "What happens if I cancel my registration?",
     answer:
-      "Cancel before the cut-off time set by the organiser — no penalty. Cancel after cut-off — you'll receive a warning for your first two offences. After that, a fee is automatically deducted from your wallet. This keeps the community fair for everyone.",
+      "Cancel before the cut-off set by the game's organiser and you get a full refund to your wallet. Cancel after it and a cancellation fee may be kept; the app shows you the exact amount before you confirm. If the game is later cancelled, that fee comes back to your wallet.",
   },
   {
     id: "teams",

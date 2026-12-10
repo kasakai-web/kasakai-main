@@ -5,7 +5,7 @@ export type Crumb = { name: string; href: string };
 
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="mb-6">
+    <nav aria-label="Breadcrumb" className="mb-2 sm:mb-3">
       <ol className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-400">
         {items.map((item, i) => {
           const last = i === items.length - 1;

@@ -77,21 +77,21 @@ export default async function CityPage({ params }: Params) {
     <SeoShell ld={ld}>
       <div>
         <Breadcrumbs items={crumbs} />
-        <section className="space-y-2">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight text-balance">
+        <section className="space-y-1.5 sm:space-y-2">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <h1 className="text-xl sm:text-3xl font-extrabold text-white tracking-tight text-balance">
               Football Games in {c.label}
             </h1>
             <Discover alwaysAsk label="Change city" className="text-xs font-semibold text-[#c8f135] hover:underline" />
           </div>
-          <p className="text-sm leading-relaxed text-zinc-400 max-w-2xl">
+          <p className="text-[13px] sm:text-sm leading-snug sm:leading-relaxed text-zinc-400 max-w-2xl">
             {cityIntro(data)}
           </p>
           <LocalityTabs city={c.slug} />
         </section>
       </div>
 
-      <section className="space-y-5">
+      <section className="space-y-3 sm:space-y-4">
         <h2 className="sr-only">Upcoming Games in {c.label}</h2>
         {data.games.length ? (
           <GameList games={data.games.map(toCard)} areaName={c.label} />

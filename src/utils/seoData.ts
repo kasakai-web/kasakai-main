@@ -220,7 +220,7 @@ function dayTag(iso: string): GameCardData["dayTag"] {
 }
 
 /** "tonight, 8:00 PM" / "tomorrow, 8:00 PM" / "Sat, 8:00 PM" (this week) / "12 Dec, 8:00 PM" (IST), or null once past. */
-function untilLabel(iso: string | null | undefined): string | null {
+export function untilLabel(iso: string | null | undefined): string | null {
   const at = iso ? new Date(iso) : null;
   if (!at || isNaN(at.getTime()) || at.getTime() <= Date.now()) return null;
   const day = isoDay.format(at);

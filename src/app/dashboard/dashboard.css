@@ -3729,3 +3729,234 @@ body::after {
   line-height: 1.45;
   color: #d9f99d;
 }
+
+/* ══════════════════ GAME CARD: TICKET (EventCard) ══════════════════
+   The Discover / SEO pages' ticket card (components/seo/GameCard.tsx) in plain
+   CSS: Tailwind loads only on those pages. Fonts come from next/font in
+   EventCard (Plus Jakarta Sans on the card, JetBrains Mono as --kt-mono). */
+.kk-ticket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #141414;
+  border: 1px solid rgba(200,241,53,.3);
+  border-radius: 24px;
+  box-shadow: 0 10px 15px -3px rgba(0,0,0,.4);
+  color: #fff;
+  transition: transform .3s ease-out, border-color .3s, box-shadow .3s;
+  /* backwards, not both: a held final keyframe would override the hover transform. */
+  animation: cardIn .5s cubic-bezier(.22,1,.36,1) backwards;
+}
+.kk-ticket:hover,
+.kk-ticket:has(.kt-hit:active),
+.kk-ticket.is-booked {
+  border-color: #c8f135;
+}
+.kk-ticket:hover {
+  z-index: 2;
+  box-shadow: 0 28px 60px rgba(0,0,0,.75), 0 0 48px rgba(200,241,53,.42);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kk-ticket:hover { transform: translateY(-10px) scale(1.03); }
+  .kk-ticket:has(.kt-hit:active) { transform: scale(.97); transition-duration: .1s; }
+}
+.kk-ticket.cancelled { opacity: .75; border-color: rgba(255,255,255,.12); }
+
+/* Tap anywhere = details. Chips and the action pill sit above it. */
+.kt-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  cursor: pointer;
+}
+.kt-hit:focus-visible { outline: 2px solid #c8f135; outline-offset: 2px; }
+.kt-chips, .kt-pill { position: relative; z-index: 1; }
+
+.kk-ticket .booked-strip { margin: 0; padding: 9px 20px; border-radius: 23px 23px 0 0; }
+
+.kt-body { flex: 1; padding: 20px; display: flex; flex-direction: column; }
+.kt-head { display: flex; align-items: center; gap: 16px; }
+.kt-date, .kt-format {
+  width: 56px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 12px;
+  background: #0e0e0e;
+  line-height: 1;
+}
+.kt-date { padding: 6px 0; font-family: var(--kt-mono); }
+.kt-format { align-self: stretch; text-align: center; }
+.kt-date-wd { font-size: 12px; font-weight: 800; letter-spacing: .05em; color: #c8f135; }
+.kt-date-d { margin-top: 4px; font-size: 24px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+.kt-time {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--kt-mono);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  font-variant-numeric: tabular-nums;
+}
+.kt-ampm { margin-left: 4px; font-size: 14px; color: #c8f135; }
+.kt-format-v { font-family: var(--kt-mono); font-size: 16px; font-weight: 800; color: #c8f135; }
+.kt-format-l { margin-top: 6px; font-size: 9px; font-weight: 700; letter-spacing: .05em; color: #71717a; }
+
+.kt-venue {
+  margin: 16px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+  color: #fff;
+  min-width: 0;
+}
+.kt-venue span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kt-pin { width: 16px; height: 16px; flex-shrink: 0; color: #a1a1aa; }
+.kt-sub { margin: 2px 0 0 24px; font-size: 12px; color: #a1a1aa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kt-sub:empty { display: none; }
+
+.kt-chips { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.kt-ico { width: 12px; height: 12px; flex-shrink: 0; }
+.kt-chip,
+.kk-ticket .registered-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #d4d4d8;
+  align-self: auto;
+}
+.kt-chip.is-today { border-color: rgba(255,120,73,.5); color: #ff7849; }
+.kt-chip.is-day { border-color: rgba(163,230,53,.4); color: #a3e635; }
+.kt-chip.is-ok { border-color: rgba(74,222,128,.45); color: #4ade80; }
+.kt-chip.is-wait { border-color: rgba(245,158,11,.5); color: #fbbf24; }
+.kt-chip.is-bad { border-color: rgba(255,90,54,.5); color: #ff7849; }
+.kk-ticket .registered-badge.early-bird-badge { border-color: rgba(200,241,53,.5); background: rgba(200,241,53,.1); color: #c8f135; font-weight: 700; }
+
+/* Players + joined bar, in the ticket's inset box. Avatars are the old card's, unchanged; the bar is the Discover card's. */
+.kt-top { padding-bottom: 16px; }
+.kt-joined {
+  pointer-events: none; /* not interactive: taps fall through to the card (details) */
+  position: relative;
+  margin-top: auto; /* pinned to the bottom of the body: same bar height on every card in a row */
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 16px;
+  background: #0e0e0e;
+}
+.kk-ticket .avatar-mini { border-color: #0e0e0e; }
+.kt-bar { height: 6px; width: 100%; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.1); }
+.kt-bar-fill { height: 100%; border-radius: 999px; background: #c8f135; transition: width .6s ease; }
+.kt-bar-fill.is-hot { background: #ff5a36; }
+.kt-bar-text { margin-top: -2px; display: flex; align-items: center; white-space: nowrap; gap: 6px; font-size: 12px; font-weight: 500; color: #a1a1aa; font-variant-numeric: tabular-nums; }
+.kt-bar-dot { color: #52525b; }
+.kt-spots { font-weight: 700; color: #e4e4e7; }
+.kt-spots.is-hot { color: #ff7849; }
+.kk-ticket .cancel-reason-section { margin-top: 12px; }
+
+/* Ticket tear: notches in the page colour, joined by a dashed line. */
+.kt-tear { position: relative; height: 0; pointer-events: none; margin: 0 20px; border-top: 1px dashed rgba(255,255,255,.15); }
+.kt-tear span {
+  position: absolute;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--black, #090909);
+}
+.kt-tear span:first-child { left: -29px; border-right: 1px solid rgba(200,241,53,.3); }
+.kt-tear span:last-child { right: -29px; border-left: 1px solid rgba(200,241,53,.3); }
+.kk-ticket:hover .kt-tear span, .kk-ticket.is-booked .kt-tear span { border-color: #c8f135; }
+
+.kt-foot { padding: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.kt-price { min-width: 0; display: flex; align-items: baseline; gap: 8px; font-family: var(--kt-mono); font-variant-numeric: tabular-nums; }
+.kt-price-box { min-width: 0; }
+.kt-early-till { margin: 4px 0 0; display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #ff5a36; min-width: 0; }
+.kt-early-till span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kt-amt { font-size: 24px; font-weight: 800; letter-spacing: -.025em; color: #fff; }
+.kt-rs { margin-right: 2px; font-size: 18px; }
+.kt-was { font-size: 16px; font-weight: 700; color: #d4d4d8; text-decoration-color: #ff5a36; text-decoration-thickness: 2px; }
+.kk-ticket .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.kt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 10px 16px;
+  border: 1px solid #c8f135;
+  border-radius: 999px;
+  background: #c8f135;
+  color: #000;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .2s, box-shadow .2s, transform .2s ease-out;
+}
+.kt-pill .kt-ico { width: 16px; height: 16px; }
+.kt-pill.is-go:hover { background: #d4f55c; box-shadow: 0 8px 20px rgba(0,0,0,.5), 0 0 16px rgba(200,241,53,.35); }
+.kt-pill.is-wait { border-color: rgba(245,158,11,.5); background: rgba(245,158,11,.1); color: #fbbf24; }
+.kt-pill.is-wait:hover:not(:disabled) { background: rgba(245,158,11,.2); }
+.kt-pill.is-done { border-color: rgba(200,241,53,.5); background: rgba(200,241,53,.1); color: #c8f135; }
+.kt-pill.is-off { border-color: rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #a1a1aa; }
+@media (prefers-reduced-motion: no-preference) {
+  .kt-pill:not(:disabled):hover { transform: translateY(-6px) scale(1.08); }
+  .kt-pill:not(:disabled):active { transform: scale(.95); transition-duration: .1s; }
+}
+.kt-pill.is-wait:hover:not(:disabled) { box-shadow: 0 8px 20px rgba(0,0,0,.5), 0 0 16px rgba(245,158,11,.4); }
+.kt-pill.is-done:hover:not(:disabled) { background: rgba(200,241,53,.18); box-shadow: 0 8px 20px rgba(0,0,0,.5), 0 0 16px rgba(200,241,53,.3); }
+/* A disabled pill lets the tap through to the card, so it still opens details. */
+.kt-pill:disabled { pointer-events: none; cursor: default; }
+
+/* Fit the card to its column (the phone's width): a grid item won't shrink below its widest
+   one-line text unless told to, so every one-line piece below may shrink and cut with "…". */
+.kk-ticket { min-width: 0; max-width: 100%; }
+.kt-head, .kt-top, .kt-joined, .kt-foot { min-width: 0; }
+.kt-venue span, .kt-time { min-width: 0; }
+.kt-bar-text { min-width: 0; overflow: hidden; }
+.kt-bar-text > span:first-child { flex-shrink: 0; }
+.kt-spots { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.kk-ticket .booked-strip { min-width: 0; }
+.kk-ticket .booked-strip-kickoff { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.kt-pill { flex-shrink: 1; min-width: 0; }
+
+@media (max-width: 767px) {
+  .kt-body { padding: 16px; }
+  .kt-foot { padding: 16px; }
+  .kt-tear { margin: 0 16px; }
+  .kt-tear span:first-child { left: -25px; }
+  .kt-tear span:last-child { right: -25px; }
+  .kk-ticket .booked-strip { padding: 9px 16px; }
+  .kt-pill { padding: 9px 13px; font-size: 12px; white-space: normal; text-align: center; line-height: 1.25; }
+  .kt-amt { font-size: 22px; }
+}
+/* Small phones: tighter head so date, time and format still fit on one line. */
+@media (max-width: 400px) {
+  .kt-head { gap: 10px; }
+  .kt-date, .kt-format { width: 50px; }
+  .kt-time { font-size: 21px; }
+}

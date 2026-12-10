@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import "./seo.css";
 import { CONTACT_EMAIL } from "@/config/landing";
 import { getCityPage, getSeoSitemap } from "@/utils/seoData";
@@ -39,9 +40,9 @@ export async function SeoFooter() {
   const columns = [...(await localityColumns()), ...COLUMNS];
   return (
     <footer className={`font-sans border-t border-white/10 bg-[#090909] text-zinc-400`}>
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-12 space-y-10">
-        <div className="grid gap-8 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
-          <div className="col-span-2 sm:col-span-3 lg:col-span-1 space-y-3">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-8 sm:py-10 space-y-6 sm:space-y-8">
+        <div className="grid gap-x-8 gap-y-0 sm:gap-y-6 grid-cols-1 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="pb-4 sm:pb-0 sm:col-span-3 lg:col-span-1 space-y-3">
             <div className="font-display text-lg font-extrabold text-white">
               KASA <span className="text-[#c8f135]">KAI</span>
             </div>
@@ -49,16 +50,21 @@ export async function SeoFooter() {
             <a href={`mailto:${CONTACT_EMAIL}`} className="text-sm text-zinc-200 hover:text-[#c8f135]">{CONTACT_EMAIL}</a>
           </div>
           {columns.map((col) => (
-            <div key={col.title} className="space-y-3">
-              <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">{col.title}</div>
-              <ul className="space-y-2 text-sm">
+            // Phones: each column folds (accordion) so the footer isn't a page of links; sm+ always open (seo.css).
+            // Links stay in the HTML either way, so Google still follows them.
+            <details key={col.title} className="kk-foot-col border-t border-white/10 sm:border-0">
+              <summary className="flex cursor-pointer list-none items-center justify-between py-3 sm:py-0 sm:pb-3 sm:cursor-default text-xs font-semibold uppercase tracking-wider text-zinc-500 [&::-webkit-details-marker]:hidden">
+                {col.title}
+                <ChevronDown className="kk-foot-chev h-4 w-4 transition-transform sm:hidden" aria-hidden="true" />
+              </summary>
+              <ul className="space-y-2.5 sm:space-y-2 pb-4 sm:pb-0 text-sm">
                 {col.links.map(([label, href]) => (
                   <li key={href}>
                     <Link href={href} className="hover:text-[#c8f135]">{label}</Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </details>
           ))}
         </div>
         <div className="border-t border-white/10 pt-6 space-y-3 text-xs">
