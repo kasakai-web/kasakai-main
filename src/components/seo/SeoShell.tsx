@@ -23,7 +23,7 @@ export function SeoShell({ children, ld, bare = false }: { children: React.React
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(item) }} />
       ))}
       <SeoNav />
-      {bare ? <main>{children}</main> : <main className="mx-auto max-w-[1200px] px-4 sm:px-6 py-8 space-y-12">{children}</main>}
+      {bare ? <main>{children}</main> : <main className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-4 pb-8 sm:pt-5 sm:pb-10 space-y-6 sm:space-y-8">{children}</main>}
       <SeoFooter />
     </div>
   );

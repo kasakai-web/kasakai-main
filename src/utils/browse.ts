@@ -321,7 +321,27 @@ export const persistMetro = async (slug: string) => {
  */
 export const rememberMetro = (slug: string) => {
   setStoredMetro(slug);
+  // A visitor has no profile yet: keep the pick so login can save it (savePendingMetro).
+  if (!getSession().token) {
+    try { localStorage.setItem(PENDING_METRO_KEY, slug); } catch { /* storage off: profile city wins */ }
+  }
   void persistMetro(slug);
+};
+
+const PENDING_METRO_KEY = "kk-pending-metro";
+
+/**
+ * At login: a city picked while signed out (Discover, landing tabs) beats the
+ * one on their profile — the dashboard ranks profile first, so write it there.
+ * Awaited before redirecting, or the dashboard could read the old city.
+ */
+export const savePendingMetro = async () => {
+  let slug: string | null = null;
+  try {
+    slug = localStorage.getItem(PENDING_METRO_KEY);
+    localStorage.removeItem(PENDING_METRO_KEY);
+  } catch { return; }
+  if (slug) await persistMetro(slug);
 };
 
 export type MetroOption = {

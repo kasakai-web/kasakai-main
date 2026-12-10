@@ -2,12 +2,9 @@
 
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { ABOUT_HERO_STATS } from "@/config/about";
-import { findGameHref } from "@/components/landing/authLinks";
-import { useIsLoggedIn } from "@/hooks/useIsLoggedIn";
+import { Discover } from "@/components/seo/Discover";
 
 export function AboutHero() {
-  const isLoggedIn = useIsLoggedIn();
-
   const toJourney = () =>
     document.getElementById("problem")?.scrollIntoView({ behavior: "smooth" });
 
@@ -33,12 +30,8 @@ export function AboutHero() {
           </p>
 
           <div className="ab-hero-actions">
-            {/* Plain <a>, not <Link>: these auth CTAs cross into a document
-                that changes the session, and useIsLoggedIn is written around
-                that being a real navigation. */}
-            <a href={findGameHref(isLoggedIn)} className="lp-btn lp-btn-solid">
-              Find a game <ArrowRight size={18} />
-            </a>
+            {/* Same as the home hero: opens the visitor's city page (asks the city the first time). */}
+            <Discover className="lp-btn lp-btn-solid" label={<>Discover <ArrowRight size={18} /></>} />
             <button type="button" className="lp-link lp-link-muted" onClick={toJourney}>
               Explore our journey <ArrowDown size={16} />
             </button>

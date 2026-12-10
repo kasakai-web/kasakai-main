@@ -20,7 +20,7 @@ export function GameList({ games, areaName }: { games: GameCardData[]; areaName:
   const facets = useMemo(() => facetsOf(games, filters, today), [games, filters, today]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3 sm:space-y-4">
       <div>
         <GameFilters filters={filters} facets={facets} onChange={setFilters} resultCount={shown.length} />
       </div>

@@ -34,7 +34,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!data) return {};
   const { venue: v, city: c, locality } = data;
   const where = [locality?.name || v.area, c.label].filter(Boolean).join(", ");
-  const title = `${v.name}, ${where} — Football Games`;
+  // "turf" is the word Indian players search with ("football turf in Andheri").
+  const title = `${v.name}, ${where} — Football Turf & Games`;
   const description =
     v.description ||
     `Play football at ${v.name} in ${where}. ${data.games.length > 1 ? `${data.games.length} upcoming games` : "Games"}` +
@@ -102,7 +103,7 @@ export default async function VenuePage({ params }: Params) {
     <SeoShell ld={ld}>
       <div>
         <Breadcrumbs items={crumbs} />
-        <section className="space-y-2">
+        <section className="space-y-1.5 sm:space-y-2">
           <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
             {c.slug && locality ? (
               <Link href={`/football/${c.slug}/${locality.slug}`} className="font-semibold text-[#c8f135] hover:underline">
@@ -118,8 +119,8 @@ export default async function VenuePage({ params }: Params) {
               </span>
             )}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight text-balance">{v.name}</h1>
-          {v.description && <p className="text-sm leading-relaxed text-zinc-400 max-w-2xl">{v.description}</p>}
+          <h1 className="text-xl sm:text-3xl font-extrabold text-white tracking-tight text-balance">{v.name}</h1>
+          {v.description && <p className="text-[13px] sm:text-sm leading-snug sm:leading-relaxed text-zinc-400 max-w-2xl">{v.description}</p>}
           <p className="flex items-start gap-2 text-xs text-zinc-400">
             <MapPin className="h-3.5 w-3.5 mt-0.5 text-[#c8f135] shrink-0" aria-hidden="true" />
             <span>
@@ -138,7 +139,7 @@ export default async function VenuePage({ params }: Params) {
         </section>
       </div>
 
-      <section className="space-y-5">
+      <section className="space-y-3 sm:space-y-4">
         <h2 className="text-lg sm:text-xl font-bold text-white">Upcoming Games at {v.name}</h2>
         {data.games.length ? (
           <GameGrid games={data.games.map(toCard)} />
@@ -148,7 +149,7 @@ export default async function VenuePage({ params }: Params) {
       </section>
 
       {data.nearbyGames.length > 0 && (
-        <section className="border-t border-white/10 pt-10 space-y-5">
+        <section className="border-t border-white/10 pt-6 sm:pt-8 space-y-3 sm:space-y-4">
           <h2 className="text-lg sm:text-xl font-bold text-white">Games in Nearby Localities</h2>
           <GameGrid games={data.nearbyGames.map(toCard)} />
         </section>

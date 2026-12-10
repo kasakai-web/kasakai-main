@@ -1,16 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { LANDING_FAQS } from "@/config/landing";
 
-/** The site's own player FAQ (config/landing.ts), in the mock's accordion. */
-export function HomeFaq() {
+/** A player FAQ (default: config/landing.ts), in the mock's accordion. */
+export function HomeFaq({ items = LANDING_FAQS }: { items?: { question: string; answer: ReactNode }[] }) {
   const [open, setOpen] = useState<number | null>(0);
   return (
     <div className="divide-y divide-white/10 border-y border-white/10">
-      {LANDING_FAQS.map((faq, i) => (
-        <div key={faq.id}>
+      {items.map((faq, i) => (
+        <div key={faq.question}>
           <button
             type="button"
             aria-expanded={open === i}

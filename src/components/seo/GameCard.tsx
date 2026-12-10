@@ -22,11 +22,11 @@ export function GameCard({ game }: { game: GameCardData }) {
   const [clock, ampm] = game.timeLabel.split(" ");
 
   return (
-    <article className="group relative flex flex-col rounded-3xl border border-[#c8f135]/30 bg-[#141414] shadow-lg transition-all duration-300 ease-out hover:z-20 hover:border-[#c8f135] hover:shadow-[0_20px_48px_rgba(0,0,0,0.7),0_0_40px_rgba(200,241,53,0.35)] motion-safe:hover:-translate-y-1.5 motion-safe:hover:scale-[1.02] active:border-[#c8f135] active:duration-100 motion-safe:active:translate-y-0 motion-safe:active:scale-[0.97]">
+    <article className="group relative flex min-w-0 flex-col rounded-2xl sm:rounded-3xl border border-[#c8f135]/30 bg-[#141414] shadow-lg transition-all duration-300 ease-out hover:z-20 hover:border-[#c8f135] hover:shadow-[0_20px_48px_rgba(0,0,0,0.7),0_0_40px_rgba(200,241,53,0.35)] motion-safe:hover:-translate-y-1.5 motion-safe:hover:scale-[1.02] active:border-[#c8f135] active:duration-100 motion-safe:active:translate-y-0 motion-safe:active:scale-[0.97]">
       <GameDetails game={game} />
 
-      <div className="flex-1 p-5">
-        <div className="flex items-center gap-4">
+      <div className="flex-1 p-4 sm:p-5">
+        <div className="flex items-center gap-3 sm:gap-4">
           <div className="flex w-14 shrink-0 flex-col items-center justify-center rounded-xl py-1.5 border border-white/10 bg-[#0e0e0e] font-mono leading-none">
             <span className="text-xs leading-none font-black tracking-wider text-[#c8f135]">{weekday}</span>
             <span className="mt-1 text-2xl leading-none font-black text-white tabular-nums">{day.getUTCDate()}</span>
@@ -42,7 +42,7 @@ export function GameCard({ game }: { game: GameCardData }) {
           </div>
         </div>
 
-        <h3 className="mt-4 flex items-center gap-2 text-lg font-extrabold leading-tight tracking-tight text-white">
+        <h3 className="mt-3 sm:mt-4 flex items-center gap-2 text-lg font-extrabold leading-tight tracking-tight text-white">
           <MapPin className="h-4 w-4 shrink-0 text-zinc-400" aria-hidden="true" />
           {game.venue ? (
             <Link href={`/venue/${game.venue.slug}`} className="relative z-10 truncate transition-colors hover:text-[#c8f135]">
@@ -61,7 +61,7 @@ export function GameCard({ game }: { game: GameCardData }) {
           </Link>
         )}
 
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <div className="mt-2.5 sm:mt-3 flex flex-wrap items-center gap-1.5">
           {game.listFee !== null && (
             <span className="inline-flex items-center gap-1 rounded-md border border-[#c8f135]/50 bg-[#c8f135]/10 px-2 py-0.5 text-[11px] font-bold text-[#c8f135]">
               <span aria-hidden="true">🐦</span> Early bird
@@ -98,7 +98,7 @@ export function GameCard({ game }: { game: GameCardData }) {
 
         {/* Hidden until someone joins: an empty bar only says nobody's coming. */}
         {joined > 0 && (
-        <div className="mt-4 rounded-2xl border border-white/10 bg-[#0e0e0e] p-3">
+        <div className="mt-3 sm:mt-4 rounded-xl sm:rounded-2xl border border-white/10 bg-[#0e0e0e] p-2.5 sm:p-3">
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
             <div
               className={`h-full rounded-full ${almostFull ? "bg-[#ff5a36]" : "bg-[#c8f135]"}`}
@@ -124,10 +124,10 @@ export function GameCard({ game }: { game: GameCardData }) {
       <div className="relative" aria-hidden="true">
         <span className="absolute -left-[9px] top-1/2 h-4 w-4 -translate-y-1/2 rounded-full border-r border-[#c8f135]/30 bg-[#090909]" />
         <span className="absolute -right-[9px] top-1/2 h-4 w-4 -translate-y-1/2 rounded-full border-l border-[#c8f135]/30 bg-[#090909]" />
-        <div className="mx-5 border-t border-dashed border-white/15" />
+        <div className="mx-4 sm:mx-5 border-t border-dashed border-white/15" />
       </div>
 
-      <div className="flex items-center justify-between gap-3 p-5">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 sm:p-5">
         <div className="min-w-0">
           <div className="flex items-baseline gap-2 font-mono tabular-nums">
             <span className="text-2xl font-black tracking-tight text-white">
@@ -155,7 +155,7 @@ export function GameCard({ game }: { game: GameCardData }) {
 export function GameGrid({ games }: { games: GameCardData[] }) {
   // items-start: each card keeps its own height, so one with no joined bar is shorter.
   return (
-    <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid items-start gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {games.map((g) => <GameCard key={g.id} game={g} />)}
     </div>
   );

@@ -7,6 +7,7 @@ import { PlayerSignUpStep1, type ProfileDetails } from "@/components/auth/Player
 import { OTPVerificationPhone } from "@/components/auth/OTPVerificationPhone";
 import { buildApiUrl, resolveImageUrl } from "@/utils/api";
 import { UNVERIFIED_PHONE_KEY } from "@/utils/phoneVerify";
+import { savePendingMetro } from "@/utils/browse";
 
 // One flow signs in and signs up, with no password anywhere:
 //   phone  → WhatsApp code → (new number) name, email, photo
@@ -89,6 +90,7 @@ export function AuthFlow({ targetGame: targetGameProp, onDone }: { targetGame?: 
     const hasImage = !!localStorage.getItem("userProfileImage");
     if (!hasImage) localStorage.setItem("requirePhotoUpload", "true");
     if (isNew) localStorage.setItem("showProfileBanner", "true");
+    await savePendingMetro();
 
     if (onDone) {
       localStorage.removeItem("targetGameId");

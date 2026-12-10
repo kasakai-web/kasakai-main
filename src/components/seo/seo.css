@@ -60,3 +60,11 @@ body:has(.seo) { --lime: #c8f135; }
 .seo .kk-chip.is-active { color: #000; background: #c8f135; border-color: #c8f135; font-weight: 600; }
 .seo .kk-chip-filters { color: #fff; font-weight: 700; }
 .seo .kk-chip-clear { color: var(--coral); background: none; border-color: transparent; }
+
+/* Footer link columns (SeoFooter): an accordion on phones, always open from sm (640px) up.
+   ::details-content needs Chrome 131 / Safari 18.4 / Firefox 143; older desktop browsers
+   just show the columns folded, one tap to open. */
+.kk-foot-col[open] .kk-foot-chev { transform: rotate(180deg); }
+@media (min-width: 640px) {
+  .kk-foot-col::details-content { content-visibility: visible; display: contents; }
+}

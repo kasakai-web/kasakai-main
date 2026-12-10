@@ -18,7 +18,7 @@ export async function LocalityTabs({ city, active }: { city: string; active?: st
   return (
     <nav aria-label="Localities" className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto [scrollbar-width:none]">
       {/* py-2.5: the nav scrolls sideways, which also clips vertically, so leave room for the lift and glow. */}
-      <ul className="flex w-max gap-2 py-2.5">
+      <ul className="flex w-max gap-2 py-1.5 sm:py-2.5">
         {tabs.map((t) => {
           const on = t.slug === active;
           return (
@@ -26,7 +26,7 @@ export async function LocalityTabs({ city, active }: { city: string; active?: st
               <Link
                 href={t.href}
                 aria-current={on ? "page" : undefined}
-                className={`block whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium transition-all duration-200 ease-out hover:shadow-[0_6px_14px_rgba(0,0,0,0.5),0_0_12px_rgba(200,241,53,0.25)] motion-safe:hover:-translate-y-1 active:translate-y-0 active:scale-95 ${
+                className={`block whitespace-nowrap rounded-full border px-3.5 py-1.5 sm:px-3 sm:py-1 text-xs font-medium transition-all duration-200 ease-out hover:shadow-[0_6px_14px_rgba(0,0,0,0.5),0_0_12px_rgba(200,241,53,0.25)] motion-safe:hover:-translate-y-1 active:translate-y-0 active:scale-95 ${
                   on
                     ? "border-[#c8f135] bg-[#c8f135] text-black"
                     : "border-white/10 bg-[#141414] text-zinc-300 hover:border-[#c8f135]/60 hover:text-white"

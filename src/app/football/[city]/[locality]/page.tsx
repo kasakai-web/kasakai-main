@@ -64,16 +64,16 @@ export default async function LocalityPage({ params }: Params) {
     <SeoShell ld={ld}>
       <div>
         <Breadcrumbs items={crumbs} />
-        <div className="mb-4">
+        <div className="mb-2 sm:mb-3">
           <LocalityTabs city={c.slug} active={loc.slug} />
         </div>
-        <section className="rounded-xl border border-white/10 bg-[#141414] p-6 md:p-8 space-y-4">
+        <section className="rounded-xl border border-white/10 bg-[#141414] p-4 sm:p-6 space-y-3 sm:space-y-4">
           <div className="text-xs font-semibold text-[#c8f135]">{c.label} · Locality guide</div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight text-balance">
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-balance">
             Football Games in {loc.name}, {c.label}
           </h1>
-          <p className="text-sm sm:text-base leading-relaxed text-zinc-300 max-w-2xl">{loc.intro}</p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs text-zinc-400">
+          <p className="text-[13px] sm:text-base leading-snug sm:leading-relaxed text-zinc-300 max-w-2xl">{loc.intro}</p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 sm:gap-y-2 sm:pt-2 text-xs text-zinc-400">
             {loc.transitNote && (
               <div className="flex items-center gap-1.5">
                 <Train className="h-3.5 w-3.5 text-[#c8f135]" aria-hidden="true" />
@@ -88,7 +88,7 @@ export default async function LocalityPage({ params }: Params) {
         </section>
       </div>
 
-      <section aria-labelledby="games-heading" className="space-y-5">
+      <section aria-labelledby="games-heading" className="space-y-3 sm:space-y-4">
         <h2 id="games-heading" className="text-xl sm:text-2xl font-bold text-white">Upcoming Games in {loc.name}</h2>
         {data.games.length > 0 ? (
           <GameList games={data.games.map(toCard)} areaName={loc.name} />
@@ -101,10 +101,10 @@ export default async function LocalityPage({ params }: Params) {
           </div>
         )}
         {data.nearbyGames.length > 0 && (
-          <div className={data.games.length ? "border-t border-white/10 pt-8 space-y-4" : "space-y-4"}>
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white">More Games Near {loc.name}</h3>
-              <Link href={`/football/${c.slug}`} className="text-xs font-semibold text-[#c8f135] hover:underline">
+          <div className={data.games.length ? "border-t border-white/10 pt-5 sm:pt-6 space-y-3 sm:space-y-4" : "space-y-3 sm:space-y-4"}>
+            <div className="flex items-baseline justify-between gap-3">
+              <h3 className="text-base sm:text-lg font-bold text-white">More Games Near {loc.name}</h3>
+              <Link href={`/football/${c.slug}`} className="shrink-0 text-xs font-semibold text-[#c8f135] hover:underline">
                 All {c.label} games →
               </Link>
             </div>
@@ -114,15 +114,15 @@ export default async function LocalityPage({ params }: Params) {
       </section>
 
       {data.venues.length > 0 && (
-        <section aria-labelledby="venues-heading" className="border-t border-white/10 pt-10 space-y-5">
+        <section aria-labelledby="venues-heading" className="border-t border-white/10 pt-6 sm:pt-8 space-y-3 sm:space-y-5">
           <h2 id="venues-heading" className="text-xl font-bold text-white">Football Turfs in {loc.name}</h2>
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-3 sm:gap-5 md:grid-cols-2">
             {data.venues.map((v) => <VenueCard key={v.slug} venue={v} />)}
           </div>
         </section>
       )}
 
-      <section className="border-t border-white/10 pt-10 space-y-4">
+      <section className="border-t border-white/10 pt-6 sm:pt-8 space-y-4">
         <h2 className="text-lg font-bold text-white">Other Localities in {c.label}</h2>
         <div className="flex flex-wrap gap-2.5">
           {data.otherLocalities.map((o) => (
@@ -137,7 +137,7 @@ export default async function LocalityPage({ params }: Params) {
         </div>
       </section>
 
-      <section className="border-t border-white/10 pt-10 space-y-5">
+      <section className="border-t border-white/10 pt-6 sm:pt-8 space-y-5">
         <h2 className="text-lg font-bold text-white">Football in {loc.name}: FAQ</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <Faq q={`Can I join a football game in ${loc.name} on my own?`}>

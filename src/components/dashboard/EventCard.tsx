@@ -3,12 +3,19 @@ import { Fragment, useState, type ReactNode } from "react";
 
 import { avatarColorFor, avatarInitials } from "@/utils/avatar";
 import {resolveImageUrl} from "@/utils/api";
-import ProgressBar from "@/components/ui/ProgressBar";
 import Image from "next/image";
 import type { OfferInfo } from "@/utils/offers";
 import { confirmLabel, type ConfirmInfo } from "@/utils/confirmInfo";
 import { expiryLine, type PricingInfo } from "@/utils/earlyBird";
 import EarlyBirdTag from "./EarlyBirdTag";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { AlarmClock, Calendar, ChevronRight, MapPin } from "lucide-react";
+import { untilLabel } from "@/utils/seoData";
+
+// The Discover (SEO pages) ticket card's fonts: Plus Jakarta Sans for text, JetBrains Mono (--kt-mono) for numbers.
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--kt-mono" });
+const tickFonts = `${jakarta.className} ${jetbrains.variable}`;
 
 export type EventStatus = "confirmed" | "tentative" | "full" | "cancelled" | "open" | "draft" | "completed";
 
@@ -129,6 +136,7 @@ export function EventCard({
   title,
   venue,
   city,
+  area,
   status,
   awaitingResult = false,
   formatChangedOptOut = false,
@@ -182,6 +190,9 @@ export function EventCard({
   // The struck price is the list price the ladder is measured against.
   const listPrice = earlyPrice !== null && pricingInfo ? Math.round(pricingInfo.listPricePaise / 100) : fee;
   const earlyNote = earlyPrice !== null ? expiryLine(pricingInfo) : null;
+  // "Early bird till tonight, 8:00 PM" under the price, worded as on the Discover card. A tier with no
+  // close time sells until its seats go or kick-off, so kick-off is its end time.
+  const earlyUntil = earlyPrice !== null ? untilLabel(pricingInfo?.closesAt ?? startsAt) : null;
   // "Minimum reached" — never shown beside an early-bird badge.
   const confirmTag = !isCancelled && !isAwaiting ? confirmLabel(confirmInfo) : null;
   const codes = offerable ? (codeOffers || []).filter((o) => o.code && o.savingPaise > 0) : [];
@@ -276,8 +287,48 @@ export function EventCard({
     return `Kick-off in ${h ? `${h}h ` : ""}${m}m`;
   })();
 
+  // Ticket head: the IST day of the kick-off (startsAt when given; a bare "YYYY-MM-DD" reads as UTC midnight = same IST day).
+  const day = new Date(startsAt ?? date);
+  const weekday = day.toLocaleDateString("en-US", { timeZone: "Asia/Kolkata", weekday: "short" }).toUpperCase();
+  const dayNum = day.toLocaleDateString("en-US", { timeZone: "Asia/Kolkata", day: "numeric" });
+  const [clock, ampm] = time.split(" ");
+  const dayLabel = getDateLabel();
+
+  // The status chip. A plain open game on a later day has none: the date block already says the day,
+  // so its tag slot goes to one more badge instead.
+  const statusChip: { cls: string; text: string } | null = formatChangedOptOut
+    ? { cls: "is-bad", text: "🔄 Format changed" }
+    : isAwaiting
+    ? { cls: "is-wait", text: "⏳ Awaiting result" }
+    : effectiveStatus === "cancelled"
+    ? { cls: "is-bad", text: "✕ Cancelled" }
+    : effectiveStatus === "full"
+    ? { cls: "is-bad", text: "Full" }
+    : effectiveStatus === "confirmed"
+    ? { cls: "is-ok", text: "✓ Confirmed" }
+    : effectiveStatus === "completed"
+    ? { cls: "is-ok", text: "✅ Completed" }
+    : dayLabel === "Today"
+    ? { cls: "is-today", text: "Today" }
+    : dayLabel === "Tomorrow"
+    ? { cls: "is-day", text: "Tomorrow" }
+    : null;
+
+  const joined = Math.max(0, spotsTotal - spotsLeft);
+  const filledPct = spotsTotal > 0 ? Math.min(100, (joined / spotsTotal) * 100) : 0;
+  const almostFull = spotsLeft <= 3;
+  // "N spots left" only once the game is half full, as on the Discover card: before that it reads as "empty".
+  const spotsNote = isCancelled || isAwaiting || status === "completed" ? null
+    : isFull ? (registrationLocked ? "Full" : "Full · waitlist open")
+    : filledPct >= 50 ? `${spotsLeft} ${spotsLeft === 1 ? "spot" : "spots"} left`
+    : null;
+  const book = (waitlist: boolean) => onBook({ id, venue, date, time, format, fee, spots: spotsLeft, waitlist });
+
   return (
-    <div className={`event-card ${effectiveStatus} ${isRegistered ? 'registered' : ''} ${showBooked ? 'has-booked-strip' : ''}`}>
+    <article className={`kk-ticket ${tickFonts} ${effectiveStatus} ${showBooked ? "is-booked" : ""}`}>
+      {/* Covers the whole card, so a tap anywhere opens the details pane; chips and the action pill sit above it. */}
+      <button type="button" className="kt-hit" onClick={onViewDetails} aria-label={`View details: ${title || venue}`} />
+
       {showBooked && (
         <div className="booked-strip">
           <span className="booked-strip-label">
@@ -287,207 +338,166 @@ export function EventCard({
           <span className="booked-strip-kickoff">{kickoffLabel}</span>
         </div>
       )}
-      {/* Header with badge and price */}
-      <div className="card-header">
-        <div className="header-top">
-          <span className={`status-badge ${formatChangedOptOut ? 'cancelled' : isAwaiting ? 'tentative' : effectiveStatus}`}>
-            {formatChangedOptOut
-              ? '🔄 Format changed'
-              : isAwaiting
-              ? '⏳ Awaiting result'
-              : effectiveStatus === 'cancelled'
-              ? '✕ Cancelled'
-              : effectiveStatus === 'full'
-              ? '🔴 Full'
-              : effectiveStatus === 'confirmed'
-              ? '✓ Confirmed'
-              : effectiveStatus === 'completed'
-              ? '✅ Completed'
-              : `📅 ${getDateLabel()}`}
-          </span>
-          {/* The status pill counts toward MAX_CARD_TAGS, so one badge beside
-              it, in priority order — early bird first whenever the game has an
-              early-bird price. Early bird replaces "9 more needed" and the
-              repeat and coupon badges outright. */}
-          {badges.slice(0, MAX_CARD_TAGS - 1).map((b) => <Fragment key={b.key}>{b.node}</Fragment>)}
+
+      <div className="kt-body">
+        {/* Everything that varies in height (tags, title line) lives up here; the players + bar box below is
+            pinned to the bottom, so the bar sits at the same height on every card in a row, booked or not. */}
+        <div className="kt-top">
+        <div className="kt-head">
+          <div className="kt-date">
+            <span className="kt-date-wd">{weekday}</span>
+            <span className="kt-date-d">{dayNum}</span>
+          </div>
+          <div className="kt-time">
+            {clock}
+            {ampm && <span className="kt-ampm">{ampm.toUpperCase()}</span>}
+          </div>
+          <div className="kt-format">
+            <div className="kt-format-v">{format}</div>
+            <div className="kt-format-l">FORMAT</div>
+          </div>
         </div>
-        <div className="card-price">
-          {/* A covered seat shows the old price struck through and what they
-              actually pay — which is ₹0 for a full cover and a real number for a
-              discount pass. The pass's name is left off: it crowded the price
-              block, and the booking sheet names it on its own line. */}
+
+        <h3 className="kt-venue">
+          <MapPin className="kt-pin" aria-hidden="true" />
+          <span>{venue}</span>
+        </h3>
+        <p className="kt-sub">{[title, area || city].filter(Boolean).join(" · ")}</p>
+
+        {(statusChip || badges.length > 0) && (
+          <div className="kt-chips">
+            {statusChip && (
+              <span className={`kt-chip ${statusChip.cls}`}>
+                {statusChip.cls === "is-today" || statusChip.cls === "is-day" ? <Calendar className="kt-ico" aria-hidden="true" /> : null}
+                {statusChip.text}
+              </span>
+            )}
+            {badges.slice(0, MAX_CARD_TAGS - (statusChip ? 1 : 0)).map((b) => <Fragment key={b.key}>{b.node}</Fragment>)}
+          </div>
+        )}
+        </div>
+
+        {(joined > 0 || players.length > 0) && (
+          <div className="kt-joined">
+            {/* Signed-up players — stacked photos (signup order, capped at 3) + names */}
+            {players.length > 0 && (
+              <div className="card-avatars-row">
+                <div className="avatar-stack">
+                  {players.slice(0, 3).map((p, i) => {
+                    const imageUrl = resolveImageUrl(p.profileImage);
+                    return (
+                      <div key={i} className="avatar-mini" style={imageUrl ? undefined : { background: avatarColorFor(p.name) }}>
+                        {imageUrl && (
+                          <Image
+                            width={28}
+                            height={28}
+                            loading="lazy"
+                            src={imageUrl}
+                            alt={p.name}
+                            className="avatar-mini-img"
+                            onError={(e) => {
+                              const img = e.currentTarget;
+                              img.style.display = "none";
+                              const fallback = img.nextElementSibling as HTMLElement | null;
+                              if (fallback) fallback.style.display = "flex";
+                            }}
+                          />
+                        )}
+                        <span className="avatar-mini-fallback" style={imageUrl ? { display: "none" } : undefined}>
+                          {avatarInitials(p.name)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <span className="players-names-label">{buildAvatarStackLabel(players)}</span>
+              </div>
+            )}
+            {/* The Discover card's joined bar: bar, then "N of M joined · K spots left". */}
+            <div className="kt-bar">
+              <div className={`kt-bar-fill ${almostFull ? "is-hot" : ""}`} style={{ width: `${filledPct}%` }} />
+            </div>
+            <div className="kt-bar-text">
+              <span>{joined} of {spotsTotal} joined</span>
+              {spotsNote && (
+                <>
+                  <span className="kt-bar-dot" aria-hidden="true">·</span>
+                  <span className={`kt-spots ${almostFull ? "is-hot" : ""}`}>{spotsNote}</span>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {isCancelled && cancelReason && (
+          <div className="cancel-reason-section">
+            <div className="cancel-reason-label">Reason</div>
+            <div className="cancel-reason-text">{cancelReason}</div>
+          </div>
+        )}
+      </div>
+
+      {/* Ticket tear: two notches in the page colour joined by a dashed line. */}
+      <div className="kt-tear" aria-hidden="true"><span /><span /></div>
+
+      <div className="kt-foot">
+        <div className="kt-price-box">
+        <div className="kt-price">
+          {/* A covered seat shows what they actually pay, the old price struck. */}
           {passCovers ? (
             <>
-              <div className="price-original">₹{fee}</div>
-              <div className="price-free">
-                {passInfo && passInfo.payablePaise > 0
-                  ? `₹${Math.round(passInfo.payablePaise / 100)}`
-                  : "₹0"}
-              </div>
+              <span className="kt-amt"><span className="kt-rs">₹</span>{passInfo && passInfo.payablePaise > 0 ? Math.round(passInfo.payablePaise / 100) : 0}</span>
+              <s className="kt-was"><span className="sr-only">was </span>₹{fee}</s>
             </>
           ) : earlyPrice !== null ? (
-            // Early-bird: the list price struck through, then the price the next
-            // seat sells at — read left to right as "was ₹300, now ₹250".
-            <div className="card-price-early" aria-label={`${earlyPrice} rupees, was ${listPrice}`}>
-              <div className="price-original is-early">₹{listPrice}</div>
-              <div className="price-rupee">₹</div>
-              <div className="price-amount is-early">{earlyPrice}</div>
-            </div>
-          ) : (
-            // An automatic offer does not change the card's price — the pill
-            // flags it, and the booking sheet shows what it takes off.
             <>
-              <div className="price-rupee">₹</div>
-              <div className="price-amount">{fee}</div>
+              <span className="kt-amt"><span className="kt-rs">₹</span>{earlyPrice}</span>
+              <s className="kt-was"><span className="sr-only">was </span>₹{listPrice}</s>
             </>
+          ) : (
+            // An automatic offer does not change the card's price — the chip flags it, the booking sheet applies it.
+            <span className="kt-amt"><span className="kt-rs">₹</span>{fee}</span>
           )}
         </div>
-      </div>
-
-      {/* Venue Information */}
-      <div className="card-venue-section">
-        {title && <h3 className="card-title">{title}</h3>}
-        <p className="card-location">
-          <span className="card-venue">🏟️ {venue}</span>
-          <span className="card-loc-sep">·</span>
-          <span className="card-city">📍 {city}</span>
-        </p>
-      </div>
-
-      {/* Key Details Grid */}
-      <div className="card-details-grid">
-        <div className="detail-item">
-          <span className="detail-label">Date</span>
-          <span className="detail-value">{new Date(date).toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' })}</span>
-        </div>
-        <div className="detail-item">
-          <span className="detail-label">Time</span>
-          <span className="detail-value">{time}</span>
-        </div>
-        <div className="detail-item">
-          <span className="detail-label">Format</span>
-          <span className="detail-value">{format}</span>
-        </div>
-      </div>
-
-      {/* Signed-up players — stacked photos (signup order, capped at 3) + names */}
-      {players.length > 0 && (
-        <div className="card-avatars-row">
-          <div className="avatar-stack">
-            {players.slice(0, 3).map((p, i) => {
-              const imageUrl = resolveImageUrl(p.profileImage);
-              return (
-                <div key={i} className="avatar-mini" style={imageUrl ? undefined : { background: avatarColorFor(p.name) }}>
-                  {imageUrl && (
-                    <Image  
-                    width={28} 
-                    height={28}
-                      loading="lazy"
-                      src={imageUrl}
-                      alt={p.name}
-                      className="avatar-mini-img"
-                      onError={(e) => {
-                        const img = e.currentTarget;
-                        img.style.display = "none";
-                        const fallback = img.nextElementSibling as HTMLElement | null;
-                        if (fallback) fallback.style.display = "flex";
-                      }}
-                    />
-                  )}
-                  <span className="avatar-mini-fallback" style={imageUrl ? { display: "none" } : undefined}>
-                    {avatarInitials(p.name)}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-          <span className="players-names-label">{buildAvatarStackLabel(players)}</span>
-        </div>
-      )}
-
-      {/* Players Capacity Bar */}
-      <ProgressBar   spotsTotal={spotsTotal} spotsLeft={spotsLeft} />
-      {/* Cancel Reason */}
-      {isCancelled && cancelReason && (
-        <div className="cancel-reason-section">
-          <div className="cancel-reason-label">Reason</div>
-          <div className="cancel-reason-text">{cancelReason}</div>
-        </div>
-      )}
-
-      {/* Action Buttons */}
-      <div className="card-actions">
-        {formatChangedOptOut ? (
-          <button className="card-btn signup-btn" onClick={() => onRejoin?.()}>
-            <span>🔄 Rejoin the new format</span>
-          </button>
-        ) : isCancelled ? (
-          <button className="card-btn cancelled-btn" disabled>
-            <span>✕ Event Cancelled</span>
-          </button>
-        ) : isRegistered && onRateGame ? (
-          <button className="card-btn signup-btn" onClick={onRateGame}>
-            <span>⭐ Rate this game</span>
-          </button>
-        ) : isRegistered && optedOut ? (
-          // Not a dead end: the detail modal is where they rejoin or leave for good.
-          <button className="card-btn waitlist-btn" onClick={onViewDetails}>
-            <span>↩ Not attending · Manage</span>
-          </button>
-        ) : isRegistered ? (
-          <button className="card-btn registered-btn" disabled>
-            <span>✓ Registered</span>
-          </button>
-        ) : isWaitlisted && spotsLeft > 0 ? (
-          // Waitlisted player + spot just opened → active "Sign Up Now!" button
-          <button
-            className="card-btn signup-btn"
-            onClick={() => onBook({ id, venue, date, time, format, fee, spots: spotsLeft, waitlist: false })}
-          >
-            <span>⚽ Book Your Slot — Hurry!</span>
-          </button>
-        ) : isWaitlisted ? (
-          <button className="card-btn waitlist-btn" disabled>
-            <span>📋 On Waitlist</span>
-          </button>
-        ) : requestStatus === "pending" ? (
-          <button className="card-btn waitlist-btn" onClick={() => onCancelRequest?.()} title="Cancel your join request">
-            <span>⏳ Requested · Cancel</span>
-          </button>
-        ) : requestStatus === "approved_unpaid" ? (
-          <button className="card-btn signup-btn" onClick={() => onPayApproved?.()}>
-            <span>✅ Pay to lock your spot</span>
-          </button>
-        ) : (
-          <>
-            {registrationLocked ? (
-              // Not "full": full is a state the waitlist answers. This is the
-              // roster being closed, which the waitlist cannot get you around.
-              <button className="card-btn waitlist-btn" disabled title="Registration closed at the cutoff. If someone drops out, the slot reopens.">
-                <span>🔒 Registration Closed</span>
-              </button>
-            ) : isFull ? (
-              <button
-                className="card-btn waitlist-btn"
-                onClick={() => onBook({ id, venue, date, time, format, fee, spots: spotsLeft, waitlist: true })}
-              >
-                <span>📋 Join Waitlist</span>
-              </button>
-            ) : (
-                <button
-                className="card-btn signup-btn"
-                onClick={() => onBook({ id, venue, date, time, format, fee, spots: spotsLeft, waitlist: false })}
-              >
-                <span>{requiresApproval ? "🙋 Request to Join" : "⚽ Book"}</span>
-              </button>
-            )}
-          </>
+        {earlyUntil && (
+          <p className="kt-early-till">
+            <AlarmClock className="kt-ico" aria-hidden="true" />
+            <span>Early bird till {earlyUntil}</span>
+          </p>
         )}
-        <button className="card-btn details-btn" onClick={onViewDetails}>
-          <span>View More Details</span>
-          <span className="details-btn-arrow">→</span>
-        </button>
+        </div>
+
+        {formatChangedOptOut ? (
+          <button type="button" className="kt-pill is-go" onClick={() => onRejoin?.()}>🔄 Rejoin new format</button>
+        ) : isCancelled ? (
+          <button type="button" className="kt-pill is-off" disabled>✕ Cancelled</button>
+        ) : isRegistered && onRateGame ? (
+          <button type="button" className="kt-pill is-go" onClick={onRateGame}>⭐ Rate this game</button>
+        ) : isRegistered && optedOut ? (
+          // Not a dead end: the detail pane is where they rejoin or leave for good.
+          <button type="button" className="kt-pill is-wait" onClick={onViewDetails}>↩ Not attending · Manage</button>
+        ) : isRegistered ? (
+          <button type="button" className="kt-pill is-done" disabled>✓ Registered</button>
+        ) : isWaitlisted && spotsLeft > 0 ? (
+          // Waitlisted player + spot just opened → active booking button
+          <button type="button" className="kt-pill is-go" onClick={() => book(false)}>⚽ Book now — hurry!</button>
+        ) : isWaitlisted ? (
+          <button type="button" className="kt-pill is-wait" disabled>📋 On Waitlist</button>
+        ) : requestStatus === "pending" ? (
+          <button type="button" className="kt-pill is-wait" onClick={() => onCancelRequest?.()} title="Cancel your join request">⏳ Requested · Cancel</button>
+        ) : requestStatus === "approved_unpaid" ? (
+          <button type="button" className="kt-pill is-go" onClick={() => onPayApproved?.()}>✅ Pay to lock</button>
+        ) : registrationLocked ? (
+          // Not "full": full is a state the waitlist answers. This is the roster being closed.
+          <button type="button" className="kt-pill is-off" disabled title="Registration closed at the cutoff. If someone drops out, the slot reopens.">🔒 Closed</button>
+        ) : isFull ? (
+          <button type="button" className="kt-pill is-wait" onClick={() => book(true)}>Join waitlist<ChevronRight className="kt-ico" aria-hidden="true" /></button>
+        ) : (
+          <button type="button" className="kt-pill is-go" onClick={() => book(false)}>
+            {requiresApproval ? "Request to join" : "Book spot"}<ChevronRight className="kt-ico" aria-hidden="true" />
+          </button>
+        )}
       </div>
-    </div>
+    </article>
   );
 }
