@@ -17,6 +17,7 @@ import { InfoTip, InfoTipButton, InfoTipPanel } from "@/components/ui/InfoTip";
 import CityPicker from "@/components/dashboard/CityPicker";
 import { type BrowseContext, getStoredMetro, setStoredMetro } from "@/utils/browse";
 import { fetchHosting } from "@/utils/hosting";
+import { PLAYER_NAV } from "@/config/navigation";
 import "./dashboard.css";
 import "./sidebar.css";
 import Image from "next/image";
@@ -695,163 +696,67 @@ function RupeeBagIcon() {
           id="sidebar"
         >
           <div className="sidebar-section">
-            <button
-              className={`sidebar-link ${activeSection === "browse" ? "active" : ""}`}
-              onClick={() => {
-                setActiveSection("browse");
-                setSidebarOpen(false);
-                navigateToPlayer("browse");
-              }}
-            >
-              <span className="sidebar-icon">⚽</span>Browse Games
-            </button>
-            <button
-              className={`sidebar-link ${activeSection === "mygames" ? "active" : ""}`}
-              onClick={() => {
-                setActiveSection("mygames");
-                setSidebarOpen(false);
-                navigateToPlayer("my-games");
-              }}
-            >
-              <span className="sidebar-icon">📋</span>My Bookings
-            </button>
-            <button
-              className={`sidebar-link ${activeSection === "cancelled" ? "active" : ""}`}
-              onClick={() => {
-                setActiveSection("cancelled");
-                setSidebarOpen(false);
-                navigateToPlayer("cancelled");
-              }}
-            >
-              <span className="sidebar-icon">⛔</span>Cancelled Games
-            </button>
-            <button
-              className={`sidebar-link ${activeSection === "completed" ? "active" : ""}`}
-              onClick={() => {
-                setActiveSection("completed");
-                setSidebarOpen(false);
-                navigateToPlayer("completed");
-              }}
-            >
-              <span className="sidebar-icon">✅</span>Completed Games
-            </button>
-            <button
-              className={`sidebar-link ${activeSection === "ratings" ? "active" : ""}`}
-              onClick={() => {
-                setActiveSection("ratings");
-                setSidebarOpen(false);
-                navigateToPlayer("ratings");
-              }}
-            >
-              <span className="sidebar-icon">⭐</span>My Feedback
-            </button>
-            {hostingNav.show && (
-              <button
-                className={`sidebar-link ${activeSection === "hosting" ? "active" : ""}`}
-                onClick={() => {
-                  setActiveSection("hosting");
-                  setSidebarOpen(false);
-                  navigateToPlayer("hosting");
-                }}
-              >
-                <span className="sidebar-icon">🎖</span>Hosting
-                {hostingNav.invites > 0 && (
-                  <span
-                    style={{
-                      marginLeft: "auto",
-                      background: "#c8ff3e",
-                      color: "#0f0f0f",
-                      fontFamily: "var(--mono)",
-                      fontSize: "9px",
-                      padding: "2px 6px",
-                      borderRadius: "10px",
-                      fontWeight: 700,
-                    }}
-                  >
-                    {hostingNav.invites}
-                  </span>
-                )}
-              </button>
+            {PLAYER_NAV.map((item) =>
+              item.section === "hosting" && !hostingNav.show ? null : (
+                <button
+                  key={item.section}
+                  className={`sidebar-link ${activeSection === item.section ? "active" : ""}`}
+                  onClick={() => {
+                    setActiveSection(item.section);
+                    setSidebarOpen(false);
+                    router.push(item.path);
+                  }}
+                >
+                  <span className="sidebar-icon">{item.section === "wallet" ? <RupeeBagIcon /> : item.icon}</span>
+                  {item.label}
+                  {item.section === "hosting" && hostingNav.invites > 0 && (
+                    <span
+                      style={{
+                        marginLeft: "auto",
+                        background: "#c8ff3e",
+                        color: "#0f0f0f",
+                        fontFamily: "var(--mono)",
+                        fontSize: "9px",
+                        padding: "2px 6px",
+                        borderRadius: "10px",
+                        fontWeight: 700,
+                      }}
+                    >
+                      {hostingNav.invites}
+                    </span>
+                  )}
+                  {item.section === "wallet" && walletBalancePaise !== null && (
+                    <span
+                      style={{
+                        marginLeft: "auto",
+                        color: "#c8ff3e",
+                        fontFamily: "var(--mono)",
+                        fontSize: "11px",
+                        fontWeight: 700,
+                      }}
+                    >
+                      ₹{(walletBalancePaise / 100).toLocaleString("en-IN")}
+                    </span>
+                  )}
+                  {item.section === "notifications" && sidebarUnread > 0 && (
+                    <span
+                      style={{
+                        marginLeft: "auto",
+                        background: "#ff4444",
+                        color: "#fff",
+                        fontFamily: "var(--mono)",
+                        fontSize: "9px",
+                        padding: "2px 6px",
+                        borderRadius: "10px",
+                        fontWeight: 700,
+                      }}
+                    >
+                      {sidebarUnread > 99 ? "99+" : sidebarUnread}
+                    </span>
+                  )}
+                </button>
+              ),
             )}
-            <button
-              className={`sidebar-link ${activeSection === "passes" ? "active" : ""}`}
-              onClick={() => {
-                setActiveSection("passes");
-                setSidebarOpen(false);
-                navigateToPlayer("passes");
-              }}
-            >
-              <span className="sidebar-icon">🎟️</span>My Passes
-            </button>
-            <button
-              className={`sidebar-link ${activeSection === "wallet" ? "active" : ""}`}
-              onClick={() => {
-                setActiveSection("wallet");
-                setSidebarOpen(false);
-                navigateToPlayer("wallet");
-              }}
-            >
-              <span className="sidebar-icon"><RupeeBagIcon/></span>Wallet
-              {walletBalancePaise !== null && (
-                <span
-                  style={{
-                    marginLeft: "auto",
-                    color: "#c8ff3e",
-                    fontFamily: "var(--mono)",
-                    fontSize: "11px",
-                    fontWeight: 700,
-                  }}
-                >
-                  ₹{(walletBalancePaise / 100).toLocaleString("en-IN")}
-                </span>
-              )}
-            </button>
-            <button
-              className={`sidebar-link ${activeSection === "faq" ? "active" : ""}`}
-              onClick={() => {
-                setActiveSection("faq");
-                setSidebarOpen(false);
-                navigateToPlayer("faq");
-              }}
-            >
-              <span className="sidebar-icon">❓</span>FAQ
-            </button>
-            <button
-              className={`sidebar-link ${activeSection === "notifications" ? "active" : ""}`}
-              onClick={() => {
-                setActiveSection("notifications");
-                setSidebarOpen(false);
-                navigateToPlayer("notifications");
-              }}
-            >
-              <span className="sidebar-icon">🔔</span>Notifications
-              {sidebarUnread > 0 && (
-                <span
-                  style={{
-                    marginLeft: "auto",
-                    background: "#ff4444",
-                    color: "#fff",
-                    fontFamily: "var(--mono)",
-                    fontSize: "9px",
-                    padding: "2px 6px",
-                    borderRadius: "10px",
-                    fontWeight: 700,
-                  }}
-                >
-                  {sidebarUnread > 99 ? "99+" : sidebarUnread}
-                </span>
-              )}
-            </button>
-            <button
-              className={`sidebar-link ${activeSection === "profile" ? "active" : ""}`}
-              onClick={() => {
-                setActiveSection("profile");
-                setSidebarOpen(false);
-                navigateToPlayer("profile");
-              }}
-            >
-              <span className="sidebar-icon">👤</span>Profile
-            </button>
           </div>
 
           {/* Pinned to the bottom of the sidebar (margin-top: auto): who you
