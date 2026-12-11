@@ -168,7 +168,7 @@
 .pa-plan-featured {
   background: #141a09;
   border: 2px solid var(--lp-accent);
-  box-shadow: 0 0 46px rgba(200, 241, 53, 0.1);
+  box-shadow: 0 0 46px rgba(255, 255, 255, 0.1);
 }
 
 .pa-plan-badge {
@@ -226,7 +226,7 @@
   border-bottom: 1px solid var(--lp-line);
   margin-bottom: 26px;
 }
-.pa-plan-featured .pa-plan-validity { border-bottom-color: rgba(200, 241, 53, 0.18); }
+.pa-plan-featured .pa-plan-validity { border-bottom-color: rgba(255, 255, 255, 0.18); }
 
 /* Plan features run to two lines on a narrow card, so they hang off the tick
    rather than centring on it the way the landing page's short list does. */
@@ -242,7 +242,7 @@
   line-height: 1.6;
   color: var(--lp-dimmer);
 }
-.pa-plan-featured .pa-plan-closer { color: rgba(200, 241, 53, 0.65); }
+.pa-plan-featured .pa-plan-closer { color: rgba(255, 255, 255, 0.65); }
 
 .pa-pricing-notes {
   max-width: 760px;
@@ -314,7 +314,7 @@
 }
 
 .pa-col-b {
-  background: rgba(200, 241, 53, 0.05);
+  background: rgba(255, 255, 255, 0.05);
   text-align: center;
   color: var(--lp-text);
 }
@@ -324,9 +324,9 @@ thead .pa-col-b { color: var(--lp-accent); }
 .pa-cell-accent { color: var(--lp-accent); font-weight: 700; }
 
 .pa-row-lit th,
-.pa-row-lit td { background: rgba(200, 241, 53, 0.04); }
+.pa-row-lit td { background: rgba(255, 255, 255, 0.04); }
 .pa-row-lit:last-child th,
-.pa-row-lit:last-child td { background: rgba(200, 241, 53, 0.07); color: var(--lp-text); }
+.pa-row-lit:last-child td { background: rgba(255, 255, 255, 0.07); color: var(--lp-text); }
 
 /* The tables keep their columns at every width, so on a phone the last column
    is off-screen with nothing to say so. */
@@ -580,4 +580,9 @@ thead .pa-col-b { color: var(--lp-accent); }
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--lp-muted, #8a8a93);
+}
+
+/* Phones: everyday text 12px, like landing.css. */
+@media (max-width: 639px) {
+  .pa-card p, .pa-plan-validity, .pa-plan .lp-checklist li, .pa-step-desc, .pa-tick { font-size: 12px; }
 }

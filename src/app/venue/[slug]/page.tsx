@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { MapPin, Star } from "lucide-react";
 import { SeoShell } from "@/components/seo/SeoShell";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { GuideBox, ReadMore } from "@/components/seo/GuideBox";
 import { GameGrid } from "@/components/seo/GameCard";
+import { GameList } from "@/components/seo/GameList";
+import { LocalityTabs } from "@/components/seo/LocalityTabs";
 import {
   SITE, breadcrumbLd, gameEventsLd, getVenuePage, imageUrl, priceText, toCard,
 } from "@/utils/seoData";
@@ -102,49 +105,59 @@ export default async function VenuePage({ params }: Params) {
   return (
     <SeoShell ld={ld}>
       <div>
-        <Breadcrumbs items={crumbs} />
-        <section className="space-y-1.5 sm:space-y-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+        <GuideBox>
+          <div className="text-xs font-semibold text-[#f4efe8]">
             {c.slug && locality ? (
-              <Link href={`/football/${c.slug}/${locality.slug}`} className="font-semibold text-[#c8f135] hover:underline">
+              <Link href={`/football/${c.slug}/${locality.slug}`} className="kk-link hover:underline">
                 {locality.name}, {c.label}
               </Link>
             ) : (
-              <span className="font-semibold text-[#c8f135]">{c.label}</span>
-            )}
+              c.label
+            )}{" "}
+            · Turf guide
+          </div>
+          {/* Rating beside the heading, not in it, so the h1 stays just the turf name. */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-balance">{v.name}</h1>
             {v.rating && (
-              <span className="inline-flex items-center gap-1 text-zinc-300">
-                · <Star className="h-3.5 w-3.5 fill-current text-[#c8f135]" aria-hidden="true" />
-                {v.rating.average} <span className="text-zinc-500">({v.rating.count} players)</span>
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-zinc-300" title={`Rated by ${v.rating.count} players`}>
+                <Star className="h-3.5 w-3.5 fill-current text-[#f4efe8]" aria-hidden="true" />
+                {v.rating.average} <span className="text-zinc-500">({v.rating.count})</span>
               </span>
             )}
           </div>
-          <h1 className="text-xl sm:text-3xl font-extrabold text-white tracking-tight text-balance">{v.name}</h1>
-          {v.description && <p className="text-[13px] sm:text-sm leading-snug sm:leading-relaxed text-zinc-400 max-w-2xl">{v.description}</p>}
-          <p className="flex items-start gap-2 text-xs text-zinc-400">
-            <MapPin className="h-3.5 w-3.5 mt-0.5 text-[#c8f135] shrink-0" aria-hidden="true" />
-            <span>
-              {v.address}
-              {v.googleMapsUrl && (
-                <>
-                  {" · "}
-                  <a href={v.googleMapsUrl} target="_blank" rel="noopener noreferrer nofollow" className="text-[#c8f135] hover:underline">
-                    Open in Maps
-                  </a>
-                </>
-              )}
-            </span>
-          </p>
-          {facts.length > 0 && <p className="text-xs text-zinc-500">{facts.join(" · ")}</p>}
-        </section>
+          <ReadMore text={v.description || `Football turf in ${locality ? `${locality.name}, ` : ""}${c.label}.`}>
+            <div className="flex items-start gap-2">
+              <MapPin className="h-3.5 w-3.5 mt-0.5 text-[#f4efe8] shrink-0" aria-hidden="true" />
+              <span>
+                {v.address}
+                {v.googleMapsUrl && (
+                  <>
+                    {" · "}
+                    <a href={v.googleMapsUrl} target="_blank" rel="noopener noreferrer nofollow" className="kk-link text-[#f4efe8] hover:underline">
+                      Open in Maps
+                    </a>
+                  </>
+                )}
+              </span>
+            </div>
+            {facts.length > 0 && <div className="text-zinc-500">{facts.join(" · ")}</div>}
+          </ReadMore>
+          {/* Same box as the city page: tabs scroll inside it, clipping their sideways bleed. */}
+          {c.slug && (
+            <div className="overflow-hidden">
+              <LocalityTabs city={c.slug} active={locality?.slug} />
+            </div>
+          )}
+        </GuideBox>
       </div>
 
       <section className="space-y-3 sm:space-y-4">
-        <h2 className="text-lg sm:text-xl font-bold text-white">Upcoming Games at {v.name}</h2>
+        <h2 className="sr-only">Upcoming Games at {v.name}</h2>
         {data.games.length ? (
-          <GameGrid games={data.games.map(toCard)} />
+          <GameList games={data.games.map(toCard)} areaName={v.name} />
         ) : (
-          <p className="text-sm text-zinc-400">No open games at {v.name} right now — new games are added every week.</p>
+          <p className="text-xs sm:text-sm text-zinc-400">No open games at {v.name} right now — new games are added every week.</p>
         )}
       </section>
 
@@ -154,6 +167,10 @@ export default async function VenuePage({ params }: Params) {
           <GameGrid games={data.nearbyGames.map(toCard)} />
         </section>
       )}
+      {/* At the bottom, so the page opens on its title; Google reads the trail from breadcrumbLd either way. */}
+      <div className="border-t border-white/10 pt-4">
+        <Breadcrumbs items={crumbs} />
+      </div>
     </SeoShell>
   );
 }

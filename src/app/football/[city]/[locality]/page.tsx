@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Train } from "lucide-react";
 import { SeoShell } from "@/components/seo/SeoShell";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { GuideBox, ReadMore } from "@/components/seo/GuideBox";
 import { GameList } from "@/components/seo/GameList";
 import { GameGrid } from "@/components/seo/GameCard";
 import { VenueCard } from "@/components/seo/VenueCard";
@@ -63,20 +64,15 @@ export default async function LocalityPage({ params }: Params) {
   return (
     <SeoShell ld={ld}>
       <div>
-        <Breadcrumbs items={crumbs} />
-        <div className="mb-2 sm:mb-3">
-          <LocalityTabs city={c.slug} active={loc.slug} />
-        </div>
-        <section className="rounded-xl border border-white/10 bg-[#141414] p-4 sm:p-6 space-y-3 sm:space-y-4">
-          <div className="text-xs font-semibold text-[#c8f135]">{c.label} · Locality guide</div>
+        <GuideBox>
+          <div className="text-xs font-semibold text-[#f4efe8]">{c.label} · Locality guide</div>
           <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-balance">
             Football Games in {loc.name}, {c.label}
           </h1>
-          <p className="text-[13px] sm:text-base leading-snug sm:leading-relaxed text-zinc-300 max-w-2xl">{loc.intro}</p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 sm:gap-y-2 sm:pt-2 text-xs text-zinc-400">
+          <ReadMore text={loc.intro}>
             {loc.transitNote && (
               <div className="flex items-center gap-1.5">
-                <Train className="h-3.5 w-3.5 text-[#c8f135]" aria-hidden="true" />
+                <Train className="h-3.5 w-3.5 text-[#f4efe8]" aria-hidden="true" />
                 <span>{loc.transitNote}</span>
               </div>
             )}
@@ -84,18 +80,22 @@ export default async function LocalityPage({ params }: Params) {
               <div>Formats: <span className="text-zinc-200 font-medium">{data.formats.join(" / ")}</span></div>
             )}
             {price && <div>Typical spot: <span className="font-mono text-zinc-200 font-medium">{price}</span></div>}
+          </ReadMore>
+          {/* Same box as the city page: tabs scroll inside it, clipping their sideways bleed. */}
+          <div className="overflow-hidden">
+            <LocalityTabs city={c.slug} active={loc.slug} />
           </div>
-        </section>
+        </GuideBox>
       </div>
 
       <section aria-labelledby="games-heading" className="space-y-3 sm:space-y-4">
-        <h2 id="games-heading" className="text-xl sm:text-2xl font-bold text-white">Upcoming Games in {loc.name}</h2>
+        <h2 id="games-heading" className="sr-only">Upcoming Games in {loc.name}</h2>
         {data.games.length > 0 ? (
           <GameList games={data.games.map(toCard)} areaName={loc.name} />
         ) : (
           <div className="rounded-xl border border-white/10 bg-[#141414] p-6 space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">No games listed right now</p>
-            <p className="text-sm text-zinc-400 max-w-xl">
+            <p className="text-xs sm:text-sm text-zinc-400 max-w-xl">
               There are no open games in {loc.name} at the moment. These are the closest games coming up in {c.label}.
             </p>
           </div>
@@ -104,7 +104,7 @@ export default async function LocalityPage({ params }: Params) {
           <div className={data.games.length ? "border-t border-white/10 pt-5 sm:pt-6 space-y-3 sm:space-y-4" : "space-y-3 sm:space-y-4"}>
             <div className="flex items-baseline justify-between gap-3">
               <h3 className="text-base sm:text-lg font-bold text-white">More Games Near {loc.name}</h3>
-              <Link href={`/football/${c.slug}`} className="shrink-0 text-xs font-semibold text-[#c8f135] hover:underline">
+              <Link href={`/football/${c.slug}`} className="kk-link shrink-0 text-xs font-semibold text-[#f4efe8] hover:underline">
                 All {c.label} games →
               </Link>
             </div>
@@ -129,7 +129,7 @@ export default async function LocalityPage({ params }: Params) {
             <Link
               key={o.slug}
               href={`/football/${c.slug}/${o.slug}`}
-              className="rounded-lg border border-white/10 bg-[#141414] px-4 py-2 text-xs font-medium text-zinc-300 hover:border-[#c8f135]/60 hover:text-white transition-all duration-200 ease-out hover:shadow-[0_6px_14px_rgba(0,0,0,0.5),0_0_12px_rgba(200,241,53,0.25)] motion-safe:hover:-translate-y-1 active:translate-y-0 active:scale-95"
+              className="rounded-lg border border-white/10 bg-[#141414] px-4 py-2 text-xs font-medium text-zinc-300 hover:border-[#f4efe8]/60 hover:text-[#f4efe8] transition-all duration-200 ease-out hover:shadow-[0_6px_14px_rgba(0,0,0,0.5),0_0_12px_rgba(255,255,255,0.1)] motion-safe:hover:-translate-y-1 active:translate-y-0 active:scale-95"
             >
               {o.name} <span className="font-mono text-zinc-500">({o.upcomingCount})</span>
             </Link>
@@ -158,6 +158,10 @@ export default async function LocalityPage({ params }: Params) {
           </Faq>
         </div>
       </section>
+      {/* At the bottom, so the page opens on its title; Google reads the trail from breadcrumbLd either way. */}
+      <div className="border-t border-white/10 pt-4">
+        <Breadcrumbs items={crumbs} />
+      </div>
     </SeoShell>
   );
 }

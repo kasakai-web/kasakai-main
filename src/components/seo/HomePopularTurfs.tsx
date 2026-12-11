@@ -32,8 +32,8 @@ export async function HomePopularTurfs() {
           {cities.map((c) => (
             <div key={c.slug} className="flex flex-col gap-4">
               <h3 className="lp-h3">
-                <Link href={`/football/${c.slug}`} className="hover:text-[#c8f135]">
-                  Turfs in {c.label} <span className="text-[#c8f135]">→</span>
+                <Link href={`/football/${c.slug}`} className="kk-link hover:text-[#f4efe8]">
+                  Turfs in {c.label} <span className="text-[#f4efe8]">→</span>
                 </Link>
               </h3>
               {c.venues.map((v) => (

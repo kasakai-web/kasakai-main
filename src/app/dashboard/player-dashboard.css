@@ -2287,3 +2287,9 @@
     animation: pdBackdropIn 0.2s ease-out both;
   }
 }
+
+/* TEMP: old/new card compare toggle. Remove with LegacyEventCard. */
+.kk-card-compare {
+  display: inline-block; margin: 0 0 12px; padding: 6px 12px; border-radius: 8px;
+  border: 1px solid #c8ff3e; background: transparent; color: #c8ff3e; font-size: 13px; cursor: pointer;
+}

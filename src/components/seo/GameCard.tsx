@@ -29,9 +29,9 @@ export function GameCard({ game }: { game: GameCardData }) {
         <div className="flex items-center gap-3 sm:gap-4">
           <div className="flex w-14 shrink-0 flex-col items-center justify-center rounded-xl py-1.5 border border-white/10 bg-[#0e0e0e] font-mono leading-none">
             <span className="text-xs leading-none font-black tracking-wider text-[#c8f135]">{weekday}</span>
-            <span className="mt-1 text-2xl leading-none font-black text-white tabular-nums">{day.getUTCDate()}</span>
+            <span className="mt-1 text-2xl leading-none font-black text-[#f4efe8] tabular-nums">{day.getUTCDate()}</span>
           </div>
-          <div className="min-w-0 flex-1 font-mono text-2xl font-black tracking-tight text-white tabular-nums">
+          <div className="min-w-0 flex-1 font-mono text-2xl font-black tracking-tight text-[#f4efe8] tabular-nums">
             {clock}
             {ampm && <span className="ml-1 text-sm font-black text-[#c8f135]">{ampm}</span>}
           </div>
@@ -45,7 +45,7 @@ export function GameCard({ game }: { game: GameCardData }) {
         <h3 className="mt-3 sm:mt-4 flex items-center gap-2 text-lg font-extrabold leading-tight tracking-tight text-white">
           <MapPin className="h-4 w-4 shrink-0 text-zinc-400" aria-hidden="true" />
           {game.venue ? (
-            <Link href={`/venue/${game.venue.slug}`} className="relative z-10 truncate transition-colors hover:text-[#c8f135]">
+            <Link href={`/venue/${game.venue.slug}`} className="kk-link relative z-10 -mb-1 truncate pb-1 transition-colors hover:text-[#c8f135]">
               {game.venue.name}
             </Link>
           ) : (
@@ -55,7 +55,7 @@ export function GameCard({ game }: { game: GameCardData }) {
         {game.locality && (
           <Link
             href={game.locality.href}
-            className="relative z-10 ml-6 mt-0.5 inline-block text-xs text-zinc-400 underline-offset-4 hover:text-[#c8f135] hover:underline"
+            className="kk-link relative z-10 ml-6 mt-0.5 inline-block text-xs text-zinc-400 underline-offset-4 hover:text-[#c8f135] hover:underline"
           >
             {game.locality.name}
           </Link>
@@ -130,7 +130,7 @@ export function GameCard({ game }: { game: GameCardData }) {
       <div className="flex items-center justify-between gap-3 px-4 py-3 sm:p-5">
         <div className="min-w-0">
           <div className="flex items-baseline gap-2 font-mono tabular-nums">
-            <span className="text-2xl font-black tracking-tight text-white">
+            <span className="text-2xl font-black tracking-tight text-[#f4efe8]">
               {game.fee > 0 && <><span className="mr-0.5 text-lg">₹</span>{game.fee}</>}
             </span>
             {game.listFee !== null && (

@@ -32,7 +32,7 @@ export function HomeGames({ cities }: { cities: CityGames[] }) {
               aria-selected={c.slug === city.slug}
               onClick={() => setSlug(c.slug)}
               className={`rounded-md px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap ${
-                c.slug === city.slug ? "bg-[#c8f135] text-black font-bold" : "text-zinc-400 hover:text-white"
+                c.slug === city.slug ? "bg-[#f4efe8] text-black font-bold" : "text-zinc-400 hover:text-[#f4efe8]"
               }`}
             >
               {c.label}
@@ -50,7 +50,7 @@ export function HomeGames({ cities }: { cities: CityGames[] }) {
       <div className="mt-8 flex justify-center">
         <Link
           href={`/football/${city.slug}`}
-          className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-5 py-2.5 text-xs font-semibold text-white hover:bg-white/10"
+          className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-5 py-2.5 text-xs font-semibold text-[#f4efe8] hover:bg-white/10"
         >
           View all {city.label} games & localities <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>

@@ -10,9 +10,11 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .lp {
-  --lp-accent:      #c8f135;
-  --lp-accent-soft: rgba(200, 241, 53, 0.08);
-  --lp-accent-line: rgba(200, 241, 53, 0.22);
+  /* Accents are white; lime (--lp-cta) is kept for the important buttons only. */
+  --lp-accent:      #f4efe8;
+  --lp-accent-soft: rgba(255, 255, 255, 0.06);
+  --lp-accent-line: rgba(255, 255, 255, 0.22);
+  --lp-cta:         #c8f135;
   --lp-bg:          #090909;
   --lp-panel:       #121419;
   --lp-panel-2:     #1a1e26;
@@ -111,9 +113,9 @@
 .lp-btn:active { transform: translateY(0) scale(0.985); }
 
 .lp-btn-solid {
-  background: var(--lp-accent);
+  background: var(--lp-cta);
   color: #0b0b0b;
-  border-color: var(--lp-accent);
+  border-color: var(--lp-cta);
 }
 .lp-btn-solid:hover { box-shadow: 0 8px 26px rgba(200, 241, 53, 0.22); }
 
@@ -599,7 +601,7 @@
   justify-content: center;
   gap: 8px;
   padding: 14px 8px;
-  background: var(--lp-accent);
+  background: var(--lp-cta);
   color: #0b0b0b;
   font-family: var(--body);
   font-size: 13px;
@@ -1197,6 +1199,12 @@
   .lp-stats { grid-template-columns: 1fr; text-align: left; }
   .lp-game-actions { flex-direction: column; }
   .lp-details-btn, .lp-book-btn { flex: none; width: 100%; }
+}
+
+/* Phones: H1 24px, everyday text 12px (bold marks what matters). */
+@media (max-width: 639px) {
+  .lp-h1 { font-size: 24px; }
+  .lp-lead, .lp-marklist li, .lp-faq-a, .lp-link { font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -26,8 +26,8 @@ export async function HomeCityLinks() {
               <div key={c.slug} className="grid gap-6 rounded-2xl border border-white/15 bg-[#141414] p-6 sm:p-8 md:grid-cols-2 md:items-center">
                 <div className="flex flex-col gap-5">
                   <h3 className="lp-h3">
-                    <Link href={`/football/${c.slug}`} className="hover:text-[#c8f135]">
-                      Football in {name} <span className="text-[#c8f135]">→</span>
+                    <Link href={`/football/${c.slug}`} className="kk-link hover:text-[#f4efe8]">
+                      Football in {name} <span className="text-[#f4efe8]">→</span>
                     </Link>
                   </h3>
                   {localities.length > 0 && (
@@ -36,9 +36,9 @@ export async function HomeCityLinks() {
                         <li key={l.slug}>
                           <Link
                             href={`/football/${c.slug}/${l.slug}`}
-                            className="group flex items-center gap-1.5 rounded-full border-2 border-white/20 bg-[#0e0e0e] px-4 py-2 text-[15px] font-bold text-white transition-colors hover:border-[#c8f135] hover:bg-[#c8f135] hover:text-black"
+                            className="group flex items-center gap-1.5 rounded-full border-2 border-white/20 bg-[#0e0e0e] px-4 py-2 text-[15px] font-bold text-[#f4efe8] transition-colors hover:border-[#f4efe8] hover:bg-[#f4efe8] hover:text-black"
                           >
-                            <MapPin size={15} strokeWidth={2.5} className="shrink-0 text-[#c8f135] group-hover:text-black" aria-hidden="true" />
+                            <MapPin size={15} strokeWidth={2.5} className="shrink-0 text-[#f4efe8] group-hover:text-black" aria-hidden="true" />
                             {l.name ?? l.slug}
                           </Link>
                         </li>

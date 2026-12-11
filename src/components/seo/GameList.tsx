@@ -20,7 +20,7 @@ export function GameList({ games, areaName }: { games: GameCardData[]; areaName:
   const facets = useMemo(() => facetsOf(games, filters, today), [games, filters, today]);
 
   return (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="space-y-2 sm:space-y-4">
       <div>
         <GameFilters filters={filters} facets={facets} onChange={setFilters} resultCount={shown.length} />
       </div>
@@ -32,7 +32,7 @@ export function GameList({ games, areaName }: { games: GameCardData[]; areaName:
       ) : (
         <div className="rounded-xl border border-white/10 bg-[#141414] p-6 text-sm text-zinc-400">
           No games match these filters.{" "}
-          <button type="button" className="font-semibold text-[#c8f135] hover:underline" onClick={() => setFilters(clearFilters(filters))}>
+          <button type="button" className="font-semibold text-[#f4efe8] hover:underline" onClick={() => setFilters(clearFilters(filters))}>
             Reset filters
           </button>
         </div>
