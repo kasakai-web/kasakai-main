@@ -65,7 +65,7 @@ export function Discover({
               type="button"
               onClick={() => ref.current?.close()}
               aria-label="Close"
-              className="rounded-md p-1 text-zinc-400 hover:bg-white/10 hover:text-white"
+              className="rounded-md p-1 text-zinc-400 hover:bg-white/10 hover:text-[#f4efe8]"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -80,9 +80,9 @@ export function Discover({
                   ref.current?.close();
                   go(c.href);
                 }}
-                className="flex items-center gap-3 rounded-lg border border-white/10 bg-[#0e0e0e] px-4 py-3 text-left text-sm font-semibold text-white hover:border-[#c8f135]/60 hover:text-[#c8f135] transition-colors"
+                className="flex items-center gap-3 rounded-lg border border-white/10 bg-[#0e0e0e] px-4 py-3 text-left text-sm font-semibold text-[#f4efe8] hover:border-[#f4efe8]/60 hover:text-[#f4efe8] transition-colors"
               >
-                <MapPin className="h-4 w-4 shrink-0 text-[#c8f135]" aria-hidden="true" />
+                <MapPin className="h-4 w-4 shrink-0 text-[#f4efe8]" aria-hidden="true" />
                 {c.label}
               </button>
             ))}

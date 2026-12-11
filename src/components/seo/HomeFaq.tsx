@@ -15,10 +15,10 @@ export function HomeFaq({ items = LANDING_FAQS }: { items?: { question: string; 
             type="button"
             aria-expanded={open === i}
             onClick={() => setOpen(open === i ? null : i)}
-            className="flex w-full items-center justify-between gap-4 py-4 text-left text-sm font-semibold text-white hover:text-[#c8f135]"
+            className="flex w-full items-center justify-between gap-4 py-4 text-left text-sm font-semibold text-[#f4efe8] hover:text-[#f4efe8]"
           >
             <span>{faq.question}</span>
-            <ChevronDown className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform ${open === i ? "rotate-180 text-[#c8f135]" : ""}`} aria-hidden="true" />
+            <ChevronDown className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform ${open === i ? "rotate-180 text-[#f4efe8]" : ""}`} aria-hidden="true" />
           </button>
           {/* Always in the HTML (crawlers read it); only hidden when closed. */}
           <p hidden={open !== i} className="pb-4 text-sm leading-relaxed text-zinc-400">{faq.answer}</p>

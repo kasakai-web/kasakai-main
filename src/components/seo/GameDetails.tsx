@@ -31,7 +31,7 @@ export function GameDetails({ game }: { game: GameCardData }) {
           setTimeout(() => ref.current?.showModal(), 180);
         }}
         aria-label={`View details: ${game.title}`}
-        className="absolute inset-0 cursor-pointer rounded-3xl focus-visible:outline-2 focus-visible:outline-[#c8f135]"
+        className="absolute inset-0 cursor-pointer rounded-3xl focus-visible:outline-2 focus-visible:outline-[#f4efe8]"
       />
 
       <dialog
@@ -39,22 +39,22 @@ export function GameDetails({ game }: { game: GameCardData }) {
         aria-labelledby={`gd-${game.id}`}
         // A click on the backdrop lands on the <dialog> itself, so it closes.
         onClick={(e) => e.target === e.currentTarget && ref.current?.close()}
-        className="kk-pop m-auto max-h-[90dvh] w-[min(94vw,520px)] overflow-y-auto rounded-3xl border border-[#c8f135]/30 bg-[#141414] p-0 text-[#f4efe8] backdrop:bg-black/75 backdrop:backdrop-blur-sm"
+        className="kk-pop m-auto max-h-[90dvh] w-[min(94vw,520px)] overflow-y-auto rounded-3xl border border-white/15 bg-[#141414] p-0 text-[#f4efe8] backdrop:bg-black/75 backdrop:backdrop-blur-sm"
       >
         {/* Header: lime wash, tags, title, when */}
-        <div className="relative bg-linear-to-br from-[#c8f135]/25 via-[#c8f135]/8 to-transparent p-5 pb-4 sm:p-6 sm:pb-5">
+        <div className="relative bg-linear-to-br from-white/10 via-white/[0.03] to-transparent p-5 pb-4 sm:p-6 sm:pb-5">
           <button
             type="button"
             onClick={() => ref.current?.close()}
             aria-label="Close"
-            className="absolute right-4 top-4 rounded-full bg-black/40 p-1.5 text-zinc-300 transition hover:rotate-90 hover:bg-black/70 hover:text-white"
+            className="absolute right-4 top-4 rounded-full bg-black/40 p-1.5 text-zinc-300 transition hover:rotate-90 hover:bg-black/70 hover:text-[#f4efe8]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
           <div className="flex flex-wrap items-center gap-1.5 pr-10">
-            <span className="rounded-md bg-[#c8f135] px-2 py-0.5 font-mono text-[11px] font-black text-black">{game.format}</span>
+            <span className="rounded-md bg-[#f4efe8] px-2 py-0.5 font-mono text-[11px] font-black text-black">{game.format}</span>
             {game.dayTag && (
-              <span className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${game.dayTag === "Today" ? "bg-[#ff7849]/20 text-[#ff7849]" : "bg-[#a3e635]/15 text-[#a3e635]"}`}>
+              <span className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${game.dayTag === "Today" ? "bg-[#ff7849]/20 text-[#ff7849]" : "bg-white/10 text-[#f4efe8]"}`}>
                 {game.dayTag}
               </span>
             )}
@@ -64,11 +64,11 @@ export function GameDetails({ game }: { game: GameCardData }) {
               </span>
             )}
             {game.listFee !== null && (
-              <span className="rounded-md bg-[#c8f135]/15 px-2 py-0.5 text-[11px] font-bold text-[#c8f135]">🐦 Early bird</span>
+              <span className="rounded-md bg-[#f4efe8]/15 px-2 py-0.5 text-[11px] font-bold text-[#f4efe8]">🐦 Early bird</span>
             )}
           </div>
           <h3 id={`gd-${game.id}`} className="mt-3 text-xl font-extrabold leading-snug text-white">{game.title}</h3>
-          <p className="mt-1 flex items-center gap-1.5 font-mono text-sm font-semibold text-[#c8f135] tabular-nums">
+          <p className="mt-1 flex items-center gap-1.5 font-mono text-sm font-semibold text-[#f4efe8] tabular-nums">
             <CalendarDays className="h-4 w-4" aria-hidden="true" />
             {game.dateLabel} · {game.timeLabel} – {game.endTimeLabel}
           </p>
@@ -78,14 +78,14 @@ export function GameDetails({ game }: { game: GameCardData }) {
           {/* Timings, one colour each */}
           <div className="grid grid-cols-3 gap-2">
             {[
-              { icon: Clock, label: "Kick-off", value: game.timeLabel, tone: "border-[#c8f135]/30 bg-[#c8f135]/10 text-[#c8f135]" },
+              { icon: Clock, label: "Kick-off", value: game.timeLabel, tone: "border-white/15 bg-[#f4efe8]/10 text-[#f4efe8]" },
               { icon: Footprints, label: "Arrive by", value: game.arriveLabel, tone: "border-[#38bdf8]/30 bg-[#38bdf8]/10 text-[#38bdf8]" },
               { icon: Timer, label: "Duration", value: `${game.durationMins} min`, tone: "border-[#c084fc]/30 bg-[#c084fc]/10 text-[#c084fc]" },
             ].map(({ icon: Icon, label, value, tone }) => (
               <div key={label} className={`rounded-2xl border p-3 transition hover:-translate-y-0.5 ${tone}`}>
                 <Icon className="h-4 w-4" aria-hidden="true" />
                 <div className="mt-2 text-[10px] font-bold uppercase tracking-wider opacity-80">{label}</div>
-                <div className="mt-0.5 font-mono text-sm font-black text-white tabular-nums">{value}</div>
+                <div className="mt-0.5 font-mono text-sm font-black text-[#f4efe8] tabular-nums">{value}</div>
               </div>
             ))}
           </div>
@@ -95,7 +95,7 @@ export function GameDetails({ game }: { game: GameCardData }) {
             <div className={`flex-1 rounded-2xl border p-3 ${game.listFee !== null ? "border-[#ff5a36]/30 bg-[#ff5a36]/10" : "border-white/10 bg-[#0e0e0e]"}`}>
               <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Price</div>
               <div className="mt-0.5 flex items-baseline gap-2 font-mono tabular-nums">
-                <span className="text-xl font-black text-white">
+                <span className="text-xl font-black text-[#f4efe8]">
                   {game.fee > 0 ? <><span className="mr-0.5 text-base">₹</span>{game.fee}</> : "Free"}
                 </span>
                 {game.listFee !== null && (
@@ -114,11 +114,11 @@ export function GameDetails({ game }: { game: GameCardData }) {
               <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
                 <Users className="h-3 w-3" aria-hidden="true" /> Spots
               </div>
-              <div className={`mt-0.5 text-xl font-black ${almostFull ? "text-[#ff7849]" : "text-white"}`}>
+              <div className={`mt-0.5 text-xl font-black ${almostFull ? "text-[#ff7849]" : "text-[#f4efe8]"}`}>
                 {full ? "Full" : <><span className="font-mono tabular-nums">{game.spotsLeft}</span> <span className="text-sm font-bold">left</span></>}
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
-                <div className={`h-full rounded-full ${almostFull ? "bg-[#ff5a36]" : "bg-[#c8f135]"}`} style={{ width: `${filledPct}%` }} />
+                <div className={`h-full rounded-full ${almostFull ? "bg-[#ff5a36]" : "bg-[#f4efe8]"}`} style={{ width: `${filledPct}%` }} />
               </div>
               <div className="mt-1 text-[11px] text-zinc-400 tabular-nums">
                 {joined > 0 ? `${joined} of ${game.totalSlots} joined` : "Be the first to join"}
@@ -130,16 +130,16 @@ export function GameDetails({ game }: { game: GameCardData }) {
           {game.venue && (
             <Link
               href={`/venue/${game.venue.slug}`}
-              className="group/venue flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0e0e0e] p-3 transition hover:border-[#c8f135]/60 hover:bg-[#c8f135]/5"
+              className="group/venue flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0e0e0e] p-3 transition hover:border-[#f4efe8]/60 hover:bg-[#f4efe8]/5"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#c8f135]/15 text-[#c8f135]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f4efe8]/15 text-[#f4efe8]">
                 <MapPin className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-bold text-white">{game.venue.name}</span>
+                <span className="block truncate font-bold text-[#f4efe8]">{game.venue.name}</span>
                 {game.venue.address && <span className="block truncate text-xs text-zinc-400">{game.venue.address}</span>}
               </span>
-              <span className="flex shrink-0 items-center text-xs font-bold text-[#c8f135]">
+              <span className="flex shrink-0 items-center text-xs font-bold text-[#f4efe8]">
                 Venue <ChevronRight className="h-4 w-4 transition group-hover/venue:translate-x-0.5" aria-hidden="true" />
               </span>
             </Link>
@@ -166,7 +166,7 @@ export function GameDetails({ game }: { game: GameCardData }) {
               )}
             </div>
           )}
-          {game.venue?.description && <p className="text-sm leading-relaxed text-zinc-300">{game.venue.description}</p>}
+          {game.venue?.description && <p className="text-xs sm:text-sm leading-relaxed text-zinc-300">{game.venue.description}</p>}
         </div>
 
         {/* Stays in view while the details scroll */}
@@ -174,7 +174,7 @@ export function GameDetails({ game }: { game: GameCardData }) {
           <button
             type="button"
             onClick={() => ref.current?.close()}
-            className="rounded-2xl border border-white/15 px-4 py-3 text-sm font-semibold text-zinc-300 transition hover:border-white/30 hover:text-white"
+            className="rounded-2xl border border-white/15 px-4 py-3 text-sm font-semibold text-zinc-300 transition hover:border-white/30 hover:text-[#f4efe8]"
           >
             Close
           </button>

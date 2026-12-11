@@ -1,10 +1,10 @@
 "use client";
 
-import { Suspense, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { ChevronRight, X } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useIsLoggedIn } from "@/hooks/useIsLoggedIn";
-import { AuthFlow } from "@/components/auth/AuthFlow";
+import { LoginDialog } from "./LoginDialog";
 
 // The dashboard's booking sheet, fetched only when someone presses Book.
 const SeoBookingSheet = dynamic(() => import("./SeoBookingSheet"), { ssr: false });
@@ -73,42 +73,14 @@ export function BookButton({
       </a>
 
       {!isLoggedIn && (
-        <dialog
-          ref={ref}
-          aria-label="Log in to book"
-          onClose={() => {
-            // After the fade-out (seo.css .kk-pop), unless it was reopened meanwhile.
-            setTimeout(() => !ref.current?.open && setOpen(false), 250);
-            // AuthFlow saved this game for after login; a closed popup must not send a later login there.
-            localStorage.removeItem("targetGameId");
-          }}
-          // No backdrop-click close: a stray tap would throw away a half-filled signup.
-          className="kk-pop m-auto max-h-[92vh] w-[min(94vw,460px)] overflow-y-auto rounded-xl border border-white/10 bg-[var(--black)] p-0 text-[#f4efe8] backdrop:bg-black/70"
-        >
-          <div className="flex justify-end px-3 pt-3">
-            <button
-              type="button"
-              onClick={() => ref.current?.close()}
-              aria-label="Close"
-              className="rounded-md p-1 text-zinc-400 hover:bg-white/10 hover:text-white"
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
-          <div className="px-5 pb-6 sm:px-6">
-            {open && (
-              <Suspense fallback={<div className="text-center text-sm text-zinc-400">Loading...</div>}>
-                <AuthFlow
-                  targetGame={gameId}
-                  onDone={() => {
-                    ref.current?.close();
-                    openSheet();
-                  }}
-                />
-              </Suspense>
-            )}
-          </div>
-        </dialog>
+        <LoginDialog
+          dialogRef={ref}
+          open={open}
+          onClosed={() => setOpen(false)}
+          onDone={openSheet}
+          targetGame={gameId}
+          label="Log in to book"
+        />
       )}
 
       {sheetUsed && <SeoBookingSheet gameId={gameId} open={sheetOpen} onClose={() => setSheetOpen(false)} />}

@@ -26,10 +26,10 @@ export async function LocalityTabs({ city, active }: { city: string; active?: st
               <Link
                 href={t.href}
                 aria-current={on ? "page" : undefined}
-                className={`block whitespace-nowrap rounded-full border px-3.5 py-1.5 sm:px-3 sm:py-1 text-xs font-medium transition-all duration-200 ease-out hover:shadow-[0_6px_14px_rgba(0,0,0,0.5),0_0_12px_rgba(200,241,53,0.25)] motion-safe:hover:-translate-y-1 active:translate-y-0 active:scale-95 ${
+                className={`block whitespace-nowrap rounded-full border px-3.5 py-1.5 sm:px-3 sm:py-1 text-xs font-medium transition-all duration-200 ease-out hover:shadow-[0_6px_14px_rgba(0,0,0,0.5),0_0_12px_rgba(255,255,255,0.1)] motion-safe:hover:-translate-y-1 active:translate-y-0 active:scale-95 ${
                   on
-                    ? "border-[#c8f135] bg-[#c8f135] text-black"
-                    : "border-white/10 bg-[#141414] text-zinc-300 hover:border-[#c8f135]/60 hover:text-white"
+                    ? "border-[#f4efe8] bg-[#f4efe8] text-black"
+                    : "border-white/10 bg-[#141414] text-zinc-300 hover:border-[#f4efe8]/60 hover:text-[#f4efe8]"
                 }`}
               >
                 {t.name}

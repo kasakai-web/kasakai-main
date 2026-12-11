@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SeoShell } from "@/components/seo/SeoShell";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { GuideBox, ReadMore } from "@/components/seo/GuideBox";
 import { GameList } from "@/components/seo/GameList";
-import { Discover } from "@/components/seo/Discover";
 import { LocalityTabs } from "@/components/seo/LocalityTabs";
 import { SITE, breadcrumbLd, gameEventsLd, getCityPage, priceText, toCard } from "@/utils/seoData";
 
@@ -76,29 +76,32 @@ export default async function CityPage({ params }: Params) {
   return (
     <SeoShell ld={ld}>
       <div>
-        <Breadcrumbs items={crumbs} />
-        <section className="space-y-1.5 sm:space-y-2">
-          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <h1 className="text-xl sm:text-3xl font-extrabold text-white tracking-tight text-balance">
-              Football Games in {c.label}
-            </h1>
-            <Discover alwaysAsk label="Change city" className="text-xs font-semibold text-[#c8f135] hover:underline" />
+        {/* Same box as the locality page's guide. */}
+        <GuideBox>
+          <div className="text-xs font-semibold text-[#f4efe8]">{c.label} · City guide</div>
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-balance">
+            Football Games in {c.label}
+          </h1>
+          <ReadMore text={cityIntro(data)} />
+          {/* Clips the tabs' sideways bleed (-mx-4) so they scroll inside the box's 5px padding. */}
+          <div className="overflow-hidden">
+            <LocalityTabs city={c.slug} />
           </div>
-          <p className="text-[13px] sm:text-sm leading-snug sm:leading-relaxed text-zinc-400 max-w-2xl">
-            {cityIntro(data)}
-          </p>
-          <LocalityTabs city={c.slug} />
-        </section>
+        </GuideBox>
       </div>
 
-      <section className="space-y-3 sm:space-y-4">
+      <section>
         <h2 className="sr-only">Upcoming Games in {c.label}</h2>
         {data.games.length ? (
           <GameList games={data.games.map(toCard)} areaName={c.label} />
         ) : (
-          <p className="text-sm text-zinc-400">No open games right now — new games are added every week.</p>
+          <p className="text-xs sm:text-sm text-zinc-400">No open games right now — new games are added every week.</p>
         )}
       </section>
+      {/* At the bottom, so the page opens on its title; Google reads the trail from breadcrumbLd either way. */}
+      <div className="border-t border-white/10 pt-4">
+        <Breadcrumbs items={crumbs} />
+      </div>
     </SeoShell>
   );
 }

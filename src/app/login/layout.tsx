@@ -6,7 +6,7 @@ export default function LoginLayout({ children }: { children: React.ReactNode })
   return (
     <>
       <SeoNav />
-      {children}
+      <div className="kk-auth">{children}</div>
       <SeoFooter />
     </>
   );

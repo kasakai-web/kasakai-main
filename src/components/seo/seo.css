@@ -40,12 +40,21 @@ dialog.kk-pop[open] { transform: none; }
   dialog.kk-pop, dialog.kk-pop::backdrop { transition: none; transform: none; }
 }
 
-/* The dashboard's filter bar (dashboard/browse.css) in this site's look: lime
-   #c8f135 and the locality pills' chip style (LocalityTabs). --lime is set on <body>, not
-   .seo, because the filter sheet is portalled to <body>. */
+/* The phone nav menu (SeoNav): slides in from the right as it opens, like the popups. */
+@keyframes kk-slide { from { opacity: 0; transform: translateX(24px); } }
+.kk-slide { animation: kk-slide 220ms ease; }
+@media (prefers-reduced-motion: reduce) { .kk-slide { animation: none; } }
+
+/* The dashboard's filter bar (dashboard/browse.css) in this site's look: white (the picked date is light lime), like the
+   nav's location icon (lime is for the important buttons only), and the locality pills'
+   chip style (LocalityTabs). The filter sheet is portalled to <body>, outside .seo. */
 body:has(.seo) { --lime: #c8f135; }
+.seo .kk-date-strip, .seo .kk-filter-bar, body:has(.seo) .kk-sheet { --lime: #f4efe8; }
 .seo .kk-date-strip { background: #141414; border-color: rgb(255 255 255 / .1); border-radius: 16px; }
-.seo .kk-date-seg.is-on { background: #c8f135; box-shadow: none; }
+/* Compact: the dashboard's roomy gaps under the date strip and filter row. */
+.seo .kk-date-strip { margin-bottom: 8px; }
+.seo .kk-filter-bar { margin-bottom: 0; padding-bottom: 2px; }
+.seo .kk-date-seg.is-on { background: #dcff7a; color: #000; box-shadow: none; }
 .seo .kk-date-seg-hint { font-family: var(--mono); }
 .seo .kk-chip {
   min-height: 34px;
@@ -56,9 +65,9 @@ body:has(.seo) { --lime: #c8f135; }
   background: #141414;
   border-color: rgb(255 255 255 / .1);
 }
-.seo .kk-chip:hover { color: #fff; border-color: rgb(200 241 53 / .6); }
-.seo .kk-chip.is-active { color: #000; background: #c8f135; border-color: #c8f135; font-weight: 600; }
-.seo .kk-chip-filters { color: #fff; font-weight: 700; }
+.seo .kk-chip:hover { color: #f4efe8; border-color: rgb(255 255 255 / .6); }
+.seo .kk-chip.is-active { color: #000; background: #f4efe8; border-color: #f4efe8; font-weight: 600; }
+.seo .kk-chip-filters { color: #f4efe8; font-weight: 700; }
 .seo .kk-chip-clear { color: var(--coral); background: none; border-color: transparent; }
 
 /* Footer link columns (SeoFooter): an accordion on phones, always open from sm (640px) up.
@@ -67,4 +76,36 @@ body:has(.seo) { --lime: #c8f135; }
 .kk-foot-col[open] .kk-foot-chev { transform: rotate(180deg); }
 @media (min-width: 640px) {
   .kk-foot-col::details-content { content-visibility: visible; display: contents; }
+}
+
+/* Every link and button on the public site eases its hover/press instead of snapping.
+   :where() has no specificity, so a component's own transition-* class still wins. */
+:where(.seo, .kk-site, .lp) :where(a, button, summary, [role="button"]) {
+  transition: color .2s ease, background-color .2s ease, border-color .2s ease,
+              box-shadow .2s ease, opacity .2s ease, transform .2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.seo, .kk-site, .lp) :where(a, button, summary, [role="button"]) { transition: none; }
+}
+
+/* City page intro (Collapsible): two lines, the rest on tap. */
+.kk-more > summary { list-style: none; cursor: pointer; }
+.kk-more > summary::-webkit-details-marker { display: none; }
+.kk-more:not([open]) .kk-more-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.kk-more[open] .kk-more-toggle::before { content: "Show less"; }
+.kk-more:not([open]) .kk-more-toggle::before { content: "Read more"; }
+
+/* iPhone Safari zooms the page when a typing box under 16px is tapped, so the login boxes
+   (Book/nav popup and /login) stay 16px on phones. !important: the forms set sizes inline.
+   The OTP digit boxes are already 20px. */
+@media (max-width: 639px) {
+  :is(dialog.kk-pop, .kk-auth) :is(input, select, textarea):not(.otp-input) { font-size: 16px !important; }
+}
+
+/* Text links: a faint thin underline tells them apart from plain text, since both are white. */
+.kk-link {
+  text-decoration-line: underline;
+  text-decoration-color: rgb(244 239 232 / .4);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }

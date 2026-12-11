@@ -304,3 +304,8 @@
   .ab-hero-actions .lp-btn { width: 100%; }
   .ab-cta .lp-btn { width: 100%; }
 }
+
+/* Phones: everyday text 12px, like landing.css. */
+@media (max-width: 639px) {
+  .ab-figure-label, .ab-friction, .ab-band-label { font-size: 12px; }
+}
