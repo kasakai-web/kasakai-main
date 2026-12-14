@@ -1775,13 +1775,10 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
             }
           }
           showToast("success", msg, subtitle);
-          // A confirmed booking lands on Browse Games (/dashboard). It fetches its
-          // own list on arrival — there is nothing to re-fetch from here.
-          if (!isBrowse) {
-            router.push("/dashboard");
-          } else {
-            refreshSection();
-          }
+          // A confirmed booking keeps the player where they are. The toast is the
+          // confirmation and the card behind it re-reads as booked; being moved to
+          // another page (it used to be My Bookings) loses their place in the list.
+          refreshSection();
         }
       } else {
         // Refused over the OFFER — a code that does not apply here, or an offer
