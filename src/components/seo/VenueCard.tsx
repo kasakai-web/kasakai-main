@@ -7,7 +7,7 @@ export function VenueCard({ venue }: { venue: VenueCardData }) {
   return (
     <Link
       href={`/venue/${venue.slug}`}
-      className="group grid sm:grid-cols-12 overflow-hidden rounded-xl border border-white/10 bg-[#141414] hover:border-[#f4efe8]/50 transition-colors"
+      className="group grid sm:grid-cols-12 overflow-hidden rounded-xl border border-white/10 bg-[#141414] hover:border-[#f4efe8]/60 transition-colors"
     >
       <div className="relative sm:col-span-5 h-44 sm:h-full min-h-[11rem] bg-zinc-900 overflow-hidden">
         {photo ? (
@@ -17,7 +17,7 @@ export function VenueCard({ venue }: { venue: VenueCardData }) {
             src={photo}
             alt={`${venue.name}${venue.locality ? `, ${venue.locality.name}` : ""}`}
             loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
           />
         ) : (
           // No photo uploaded yet: a pitch outline instead of an empty box.
@@ -29,7 +29,7 @@ export function VenueCard({ venue }: { venue: VenueCardData }) {
           </div>
         )}
       </div>
-      <div className="sm:col-span-7 p-5 flex flex-col justify-between gap-3">
+      <div className="sm:col-span-7 p-4 sm:p-5 flex flex-col justify-between gap-3">
         <div>
           <div className="flex items-center gap-1.5 text-xs text-[#f4efe8]">
             <MapPin className="h-3.5 w-3.5" aria-hidden="true" />

@@ -51,8 +51,16 @@ dialog.kk-pop[open] { transform: none; }
 body:has(.seo) { --lime: #c8f135; }
 .seo .kk-date-strip, .seo .kk-filter-bar, body:has(.seo) .kk-sheet { --lime: #f4efe8; }
 .seo .kk-date-strip { background: #141414; border-color: rgb(255 255 255 / .1); border-radius: 16px; }
-/* Compact: the dashboard's roomy gaps under the date strip and filter row. */
-.seo .kk-date-strip { margin-bottom: 8px; }
+/* Same gap as every other block on these pages (design.md §3): 12px, 16px from 640px. */
+.seo .kk-date-strip { margin-bottom: 12px; }
+@media (min-width: 640px) { .seo .kk-date-strip { margin-bottom: 16px; } }
+/* Phones: the mono dates ("19–20 Dec", 54px) wrapped in a 53px box at 360px. Smaller gaps and no side
+   padding give each box ~58px, so every label and date stays on one line (a month-crossing range still
+   breaks after its dash, by design in utils/browse.ts dateOptionHints). */
+@media (max-width: 639px) {
+  .seo .kk-date-strip { gap: 4px; }
+  .seo .kk-date-seg { padding-left: 0; padding-right: 0; }
+}
 .seo .kk-filter-bar { margin-bottom: 0; padding-bottom: 2px; }
 .seo .kk-date-seg.is-on { background: #dcff7a; color: #000; box-shadow: none; }
 .seo .kk-date-seg-hint { font-family: var(--mono); }

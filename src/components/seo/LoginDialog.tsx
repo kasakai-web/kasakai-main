@@ -35,19 +35,18 @@ export function LoginDialog({
         localStorage.removeItem("targetGameId");
       }}
       // No backdrop-click close: a stray tap would throw away a half-filled signup.
-      className="kk-pop m-auto max-h-[92vh] w-[min(94vw,460px)] overflow-y-auto rounded-xl border border-white/10 bg-[var(--black)] p-0 text-[#f4efe8] backdrop:bg-black/70"
+      // No frame of its own: the login form's card is the popup, with the close button in its corner.
+      className="kk-pop m-auto max-h-[92dvh] w-[min(94vw,460px)] overflow-y-auto border-0 bg-transparent p-0 text-[#f4efe8] backdrop:bg-black/70"
     >
-      <div className="flex justify-end px-3 pt-3">
+      <div className="relative">
         <button
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="Close"
-          className="rounded-md p-1 text-zinc-400 hover:bg-white/10 hover:text-[#f4efe8]"
+          className="absolute right-3 top-3 z-10 rounded-md p-1 text-zinc-400 hover:bg-white/10 hover:text-[#f4efe8]"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
-      </div>
-      <div className="px-5 pb-6 sm:px-6">
         {open && (
           <Suspense fallback={<div className="text-center text-sm text-zinc-400">Loading...</div>}>
             <AuthFlow

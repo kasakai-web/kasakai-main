@@ -140,7 +140,8 @@ export function GameCard({ game }: { game: GameCardData }) {
             )}
           </div>
           {game.earlyUntil && (
-            <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-[#ff5a36]">
+            // One line always: a long date scrolls sideways (no scrollbar) instead of wrapping or widening the card.
+            <p className="mt-1 flex items-center gap-1 overflow-x-auto whitespace-nowrap text-[11px] font-semibold text-[#ff5a36] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <AlarmClock className="h-3 w-3 shrink-0" aria-hidden="true" />
               Early bird till {game.earlyUntil}
             </p>

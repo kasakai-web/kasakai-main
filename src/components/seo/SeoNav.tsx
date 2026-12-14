@@ -95,6 +95,8 @@ export function SeoNav() {
         ? "text-[#f4efe8] underline underline-offset-8 decoration-2"
         : "text-zinc-300 hover:text-[#f4efe8] hover:underline underline-offset-8"
     }`;
+  // The pin and the menu button are one matching pair of boxes.
+  const iconBox = "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 text-[#f4efe8] hover:bg-white/5";
   // Signed in, the wallet pill leads to the dashboard wallet; signed out, the pin opens the city picker.
   const ctaClass = "inline-flex items-center gap-1.5 rounded-lg bg-[#c8f135] px-3 sm:px-4 py-2 text-xs font-bold text-black hover:bg-[#d6ff4a] whitespace-nowrap";
   const mobileLink = (on: boolean) =>
@@ -147,9 +149,9 @@ export function SeoNav() {
             </>
           ) : (
             <Discover
-              label={<><MapPin size={16} fill="currentColor" className="[&>circle]:fill-[#090909]" aria-hidden /><span className="sr-only">Change city</span></>}
+              label={<><MapPin size={20} fill="currentColor" className="[&>circle]:fill-[#090909]" aria-hidden /><span className="sr-only">Change city</span></>}
               alwaysAsk
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/40 text-[#f4efe8] hover:bg-white/5"
+              className={iconBox}
             />
           )}
           {showLogin && (
@@ -163,7 +165,7 @@ export function SeoNav() {
             onClick={() => setPanel(open ? null : "menu")}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
-            className={`${isLoggedIn ? "" : "md:hidden "}inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-zinc-200`}
+            className={`${isLoggedIn ? "" : "md:hidden "}${iconBox}`}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>

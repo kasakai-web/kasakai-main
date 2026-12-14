@@ -116,11 +116,12 @@ export default async function VenuePage({ params }: Params) {
             )}{" "}
             · Turf guide
           </div>
-          {/* Rating beside the heading, not in it, so the h1 stays just the turf name. */}
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-balance">{v.name}</h1>
+          {/* Rating beside the heading, not in it, so the h1 stays just the turf name. Inline, so it
+              follows the name's last word even when the name wraps. */}
+          <div className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-balance">
+            <h1 className="inline">{v.name}</h1>
             {v.rating && (
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-zinc-300" title={`Rated by ${v.rating.count} players`}>
+              <span className="ml-2 inline-flex items-center gap-1 whitespace-nowrap align-middle text-xs font-medium tracking-normal text-zinc-300" title={`Rated by ${v.rating.count} players`}>
                 <Star className="h-3.5 w-3.5 fill-current text-[#f4efe8]" aria-hidden="true" />
                 {v.rating.average} <span className="text-zinc-500">({v.rating.count})</span>
               </span>
@@ -157,18 +158,18 @@ export default async function VenuePage({ params }: Params) {
         {data.games.length ? (
           <GameList games={data.games.map(toCard)} areaName={v.name} />
         ) : (
-          <p className="text-xs sm:text-sm text-zinc-400">No open games at {v.name} right now — new games are added every week.</p>
+          <p className="rounded-xl border border-white/10 bg-[#141414] p-4 sm:p-5 text-xs sm:text-sm text-zinc-400">No open games at {v.name} right now — new games are added every week.</p>
         )}
       </section>
 
       {data.nearbyGames.length > 0 && (
-        <section className="border-t border-white/10 pt-6 sm:pt-8 space-y-3 sm:space-y-4">
+        <section className="border-t border-white/10 pt-3 sm:pt-4 space-y-3 sm:space-y-4">
           <h2 className="text-lg sm:text-xl font-bold text-white">Games in Nearby Localities</h2>
           <GameGrid games={data.nearbyGames.map(toCard)} />
         </section>
       )}
       {/* At the bottom, so the page opens on its title; Google reads the trail from breadcrumbLd either way. */}
-      <div className="border-t border-white/10 pt-4">
+      <div className="border-t border-white/10 pt-3 sm:pt-4">
         <Breadcrumbs items={crumbs} />
       </div>
     </SeoShell>
