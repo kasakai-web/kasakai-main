@@ -25,7 +25,7 @@ const LD = [
 export default function FaqPage() {
   return (
     <SeoShell ld={LD}>
-      <h1 className="text-2xl sm:text-3xl font-bold text-white">Frequently Asked Questions</h1>
+      <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-balance">Frequently Asked Questions</h1>
       <HomeFaq items={PLAYER_FAQS} />
     </SeoShell>
   );
