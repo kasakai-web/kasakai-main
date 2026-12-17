@@ -2,6 +2,7 @@ import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./seo.css";
 import { SeoNav } from "./SeoNav";
 import { SeoFooter } from "./SeoFooter";
+import { BackToTop } from "./BackToTop";
 import { jsonLd } from "@/utils/seoData";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], display: "swap" });
@@ -23,8 +24,9 @@ export function SeoShell({ children, ld, bare = false }: { children: React.React
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(item) }} />
       ))}
       <SeoNav />
-      {bare ? <main>{children}</main> : <main className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-3 pb-6 sm:pt-5 sm:pb-10 space-y-4 sm:space-y-6">{children}</main>}
+      {bare ? <main>{children}</main> : <main className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-3 pb-6 sm:pt-5 sm:pb-10 space-y-3 sm:space-y-4">{children}</main>}
       <SeoFooter />
+      <BackToTop />
     </div>
   );
 }

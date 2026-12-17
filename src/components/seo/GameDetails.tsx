@@ -11,7 +11,7 @@ import { BookButton } from "./BookButton";
  * spots, then links on to the venue page, the locality page and directions. No player list
  * (the public pages never carry player identities).
  */
-export function GameDetails({ game }: { game: GameCardData }) {
+export function GameDetails({ game, openId }: { game: GameCardData; openId?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const full = game.spotsLeft <= 0;
   const almostFull = game.spotsLeft <= 3;
@@ -22,6 +22,7 @@ export function GameDetails({ game }: { game: GameCardData }) {
     <>
       {/* Covers the whole card (GameCard), so a tap anywhere opens details; the card's links and Book sit above it. */}
       <button
+        id={openId}
         type="button"
         onClick={(e) => {
           // A quick tap ends before CSS :active can show, so play the press here, then open.
@@ -47,7 +48,7 @@ export function GameDetails({ game }: { game: GameCardData }) {
             type="button"
             onClick={() => ref.current?.close()}
             aria-label="Close"
-            className="absolute right-4 top-4 rounded-full bg-black/40 p-1.5 text-zinc-300 transition hover:rotate-90 hover:bg-black/70 hover:text-[#f4efe8]"
+            className="absolute right-4 top-4 rounded-full bg-black/40 p-1.5 text-zinc-300 transition motion-safe:hover:rotate-90 hover:bg-black/70 hover:text-[#f4efe8]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -82,7 +83,7 @@ export function GameDetails({ game }: { game: GameCardData }) {
               { icon: Footprints, label: "Arrive by", value: game.arriveLabel, tone: "border-[#38bdf8]/30 bg-[#38bdf8]/10 text-[#38bdf8]" },
               { icon: Timer, label: "Duration", value: `${game.durationMins} min`, tone: "border-[#c084fc]/30 bg-[#c084fc]/10 text-[#c084fc]" },
             ].map(({ icon: Icon, label, value, tone }) => (
-              <div key={label} className={`rounded-2xl border p-3 transition hover:-translate-y-0.5 ${tone}`}>
+              <div key={label} className={`rounded-2xl border p-3 transition motion-safe:hover:-translate-y-0.5 ${tone}`}>
                 <Icon className="h-4 w-4" aria-hidden="true" />
                 <div className="mt-2 text-[10px] font-bold uppercase tracking-wider opacity-80">{label}</div>
                 <div className="mt-0.5 font-mono text-sm font-black text-[#f4efe8] tabular-nums">{value}</div>
@@ -140,7 +141,7 @@ export function GameDetails({ game }: { game: GameCardData }) {
                 {game.venue.address && <span className="block truncate text-xs text-zinc-400">{game.venue.address}</span>}
               </span>
               <span className="flex shrink-0 items-center text-xs font-bold text-[#f4efe8]">
-                Venue <ChevronRight className="h-4 w-4 transition group-hover/venue:translate-x-0.5" aria-hidden="true" />
+                Venue <ChevronRight className="h-4 w-4 transition motion-safe:group-hover/venue:translate-x-0.5" aria-hidden="true" />
               </span>
             </Link>
           )}

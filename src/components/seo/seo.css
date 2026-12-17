@@ -40,6 +40,16 @@ dialog.kk-pop[open] { transform: none; }
   dialog.kk-pop, dialog.kk-pop::backdrop { transition: none; transform: none; }
 }
 
+/* Booking sheet (dashboard BookingModal, portalled to <body>): it mounts already ".show", so its own
+   dashboard.css transition never ran. Starting it from the hidden look makes it fade + rise in. */
+@starting-style {
+  body:has(.seo) .booking-modal.show { opacity: 0; transform: translate(-50%, -48%) scale(0.96); }
+  body:has(.seo) .overlay.show { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(.seo) .booking-modal, body:has(.seo) .overlay { transition: none; }
+}
+
 /* The phone nav menu (SeoNav): slides in from the right as it opens, like the popups. */
 @keyframes kk-slide { from { opacity: 0; transform: translateX(24px); } }
 .kk-slide { animation: kk-slide 220ms ease; }
@@ -49,10 +59,288 @@ dialog.kk-pop[open] { transform: none; }
    nav's location icon (lime is for the important buttons only), and the locality pills'
    chip style (LocalityTabs). The filter sheet is portalled to <body>, outside .seo. */
 body:has(.seo) { --lime: #c8f135; }
+/* Game cards (GameCard) = the old dashboard card: dashboard.css `.event-card` rules + its mobile media rules, copied
+   value for value and scoped to .seo (dashboard.css itself also restyles body and :root, so it is not loaded here).
+   Where dashboard.css overrides a card rule further down (.detail-item, .status-badge), the final value is used. */
+.seo {
+  --seo-cond: var(--cond); --seo-body: var(--body); --seo-mono: var(--mono);
+  --seo-lime: var(--lime); --seo-amber: var(--amber); --seo-coral: var(--coral);
+}
+.seo .event-card {
+  /* dashboard.css :root colours and the dashboard fonts (globals.css), inside the card only */
+  --lime: #c8ff3e; --amber: #f59e0b; --coral: #ff5c3e;
+  --cond: "Barlow Condensed", sans-serif; --body: "Barlow", sans-serif; --mono: "DM Mono", monospace;
+  font-family: var(--body);
+  line-height: normal; /* the dashboard has no Tailwind preflight (1.5) */
+}
+/* Popups inside a card (details, login) keep the page's fonts and colours. */
+.seo .event-card dialog {
+  --cond: var(--seo-cond); --body: var(--seo-body); --mono: var(--seo-mono);
+  --lime: var(--seo-lime); --amber: var(--seo-amber); --coral: var(--seo-coral);
+  font-family: var(--seo-body);
+  line-height: 1.5;
+}
+
+.seo .kk-game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+.seo .kk-game-grid .event-card:nth-child(1)  { animation-delay: .04s; }
+.seo .kk-game-grid .event-card:nth-child(2)  { animation-delay: .08s; }
+.seo .kk-game-grid .event-card:nth-child(3)  { animation-delay: .12s; }
+.seo .kk-game-grid .event-card:nth-child(4)  { animation-delay: .16s; }
+.seo .kk-game-grid .event-card:nth-child(5)  { animation-delay: .19s; }
+.seo .kk-game-grid .event-card:nth-child(6)  { animation-delay: .22s; }
+.seo .kk-game-grid .event-card:nth-child(n+7){ animation-delay: .25s; }
+
+.seo .event-card {
+  background:
+    radial-gradient(ellipse 80% 60% at 100% 0%, rgba(200,255,62,.03) 0%, transparent 65%),
+    linear-gradient(160deg, #161618 0%, #0e0e10 100%);
+  border: 1px solid rgba(255,255,255,.08);
+  border-left: 3px solid rgba(255,255,255,.07);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(.34,1.2,.64,1), box-shadow 0.25s, border-color 0.2s, background 0.2s;
+  animation: cardIn .5s cubic-bezier(.22,1,.36,1) both;
+}
+.seo .event-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 5%, rgba(255,255,255,.06) 40%, transparent 90%);
+  pointer-events: none;
+}
+.seo .event-card:hover {
+  background:
+    radial-gradient(ellipse 80% 60% at 100% 0%, rgba(200,255,62,.06) 0%, transparent 65%),
+    linear-gradient(160deg, #1c1c1e 0%, #141416 100%);
+  border-color: rgba(200,255,62,.22);
+  border-left-color: rgba(200,255,62,.7);
+  transform: translateY(-4px);
+  box-shadow:
+    0 16px 48px rgba(0,0,0,.6),
+    0 0 0 1px rgba(200,255,62,.06) inset,
+    0 0 24px rgba(200,255,62,.05);
+}
+.seo .event-card.full {
+  border-left-color: rgba(255,80,80,.6);
+  background:
+    radial-gradient(ellipse 70% 50% at 100% 0%, rgba(255,80,80,.025) 0%, transparent 60%),
+    linear-gradient(160deg, #161212 0%, #0f0d0d 100%);
+}
+.seo .event-card.open { border-left-color: rgba(200,255,62,.4); }
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.seo .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: nowrap; gap: 6px; }
+.seo .header-top { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+.seo .status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(245,158,11,.35);
+  background: rgba(245,158,11,.09);
+  color: #fbbf24;
+  white-space: nowrap;
+  text-align: center;
+  min-width: 80px;
+}
+.seo .event-card.full .status-badge { border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.09); color: #f87171; }
+.seo .event-card.open .status-badge { border-color: rgba(200,255,62,.35); background: rgba(200,255,62,.09); color: var(--lime); }
+.seo .registered-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  background: rgba(200,255,62,.12);
+  color: var(--lime);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 20px;
+  border: 1px solid rgba(200,255,62,.2);
+}
+.seo .registered-badge.repeat-badge { background: rgba(56,189,248,.12); color: #7dd3fc; border: 1px solid rgba(56,189,248,.3); }
+.seo .registered-badge.early-bird-badge { background: rgba(255,209,102,.14); color: #ffd166; border: 1px solid rgba(255,209,102,.35); }
+
+.seo .card-price {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.1);
+  padding: 5px 11px;
+  border-radius: 20px;
+  flex-shrink: 0;
+  backdrop-filter: blur(8px);
+}
+.seo .price-rupee { font-size: 12px; font-weight: 700; color: #888; }
+.seo .price-amount { font-family: var(--cond); font-size: 22px; font-weight: 900; color: var(--white); line-height: 1; }
+.seo .price-original { font-size: 11px; font-weight: 600; color: #555; text-decoration: line-through; margin-left: 4px; line-height: 1; align-self: center; }
+.seo .card-price-early { display: flex; align-items: baseline; gap: 2px; }
+.seo .price-original.is-early { margin: 0 5px 0 0; color: #c9c9c9; font-size: 14px; font-weight: 700; text-decoration-color: #ff6b57; text-decoration-thickness: 2px; }
+.seo .price-amount.is-early { color: #ffd166; }
+
+.seo .card-venue-section { display: flex; flex-direction: column; gap: 8px; }
+.seo .card-title {
+  font-family: var(--cond);
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--white);
+  margin: 0;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+.seo .card-location { display: flex; align-items: center; gap: 0; margin: 0; overflow: hidden; white-space: nowrap; }
+.seo .card-venue { font-size: 14px; font-weight: 500; color: #bbb; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex-shrink: 1; }
+.seo .card-loc-sep { font-size: 13px; color: #333; padding: 0 7px; flex-shrink: 0; line-height: 1; }
+.seo .card-city { font-size: 14px; color: #777; flex-shrink: 0; white-space: nowrap; }
+/* Venue and locality are links here (plain text on the dashboard). */
+.seo a.card-venue:hover, .seo a.card-city:hover { color: #f4efe8; }
+/* Their thin .kk-link underline sits 2px under the text, not 4px: the row's overflow:hidden (for the "…" on long
+   names) cuts the 4px one off, and growing the row would change the card's height. */
+.seo .card-location .kk-link { text-underline-offset: 2px; }
+
+.seo .card-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  background: rgba(255,255,255,.025);
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.07);
+  overflow: hidden;
+}
+.seo .detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  padding: 12px 8px;
+  border-right: 1px solid rgba(255,255,255,.05);
+  transition: background 0.18s;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  /* Here: labels that open details, raised above the card's details button so their hover shows. */
+  position: relative;
+  cursor: pointer;
+}
+.seo .detail-item:hover { background: rgba(200,255,62,.04); }
+.seo .detail-item:last-child { border-right: none; }
+.seo .detail-label { font-family: var(--mono); font-size: 9px; color: #444; text-transform: uppercase; letter-spacing: 0.12em; }
+.seo .detail-value { font-size: 15px; font-weight: 700; color: #e5e5e5; letter-spacing: 0.01em; }
+
+/* min-height = the dashboard row's 28px photos, which this row leaves out ("N joined" only). */
+.seo .card-avatars-row { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.seo .players-names-label { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.seo .card-actions { display: flex; gap: 8px; margin-top: auto; }
+.seo .card-btn {
+  flex: 1;
+  padding: 12px 14px;
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 10px;
+  background: rgba(255,255,255,.04);
+  color: #ccc;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(.34,1.2,.64,1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  overflow: hidden;
+}
+.seo .card-btn:hover { border-color: rgba(200,255,62,.4); background: rgba(200,255,62,.08); color: var(--lime); transform: translateY(-1px); }
+.seo .card-btn:active { transform: translateY(0); }
+.seo .signup-btn { background: var(--lime); border-color: var(--lime); color: #000; font-weight: 800; box-shadow: 0 4px 18px rgba(200,255,62,.25); }
+.seo .signup-btn:hover { background: #d4ff52; border-color: #d4ff52; color: #000; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(200,255,62,.4); }
+.seo .waitlist-btn { background: rgba(245,158,11,.12); border-color: rgba(245,158,11,.35); color: #fbbf24; }
+.seo .waitlist-btn:hover { background: rgba(245,158,11,.22); border-color: rgba(245,158,11,.6); color: #fcd34d; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(245,158,11,.2); }
+.seo .details-btn { background: rgba(56,189,248,.06); border-color: rgba(56,189,248,.32); color: #7dd3fc; font-size: 11px; flex: 0.8; }
+.seo .details-btn-arrow { display: inline-block; transition: transform 0.22s ease; font-size: 14px; opacity: 0.75; }
+.seo .details-btn:hover { border-color: rgba(56,189,248,.6); background: rgba(56,189,248,.13); color: #bae6fd; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(56,189,248,.14); }
+.seo .details-btn:hover .details-btn-arrow { transform: translateX(5px); opacity: 1; }
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .seo .kk-game-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+}
+@media (max-width: 767px) {
+  .seo .kk-game-grid { grid-template-columns: 1fr; gap: 14px; }
+  .seo .event-card { border-radius: 14px; padding: 15px 14px; gap: 12px; border-left-width: 3px; }
+  .seo .card-header { flex-wrap: nowrap; gap: 6px; align-items: center; }
+  .seo .header-top { flex-wrap: nowrap; overflow: hidden; gap: 4px; flex: 1; min-width: 0; }
+  .seo .status-badge { font-size: 9px; padding: 4px 8px; white-space: nowrap; flex-shrink: 0; }
+  .seo .registered-badge { font-size: 9px; padding: 4px 7px; white-space: nowrap; flex-shrink: 0; }
+  .seo .card-price { padding: 4px 9px; flex-shrink: 0; }
+  .seo .price-rupee { font-size: 10px; }
+  .seo .price-amount { font-size: 17px; }
+  .seo .card-title { font-size: 19px; letter-spacing: 0.03em; padding-bottom: 7px; }
+  .seo .card-venue { font-size: 13px; }
+  .seo .card-city  { font-size: 13px; }
+  .seo .detail-item { padding: 10px 6px; }
+  .seo .detail-label { font-size: 9.5px; }
+  .seo .detail-value { font-size: 14px; }
+  .seo .card-actions { flex-direction: column; gap: 6px; }
+  .seo .card-btn { padding: 12px 10px; font-size: 12px; letter-spacing: 0.04em; width: 100%; text-align: center; justify-content: center; }
+}
+@media (max-width: 400px) {
+  .seo .kk-game-grid { gap: 10px; }
+  .seo .event-card { padding: 13px 12px; gap: 10px; }
+  .seo .card-header { flex-wrap: nowrap; gap: 4px; align-items: center; }
+  .seo .card-price { flex-shrink: 0; padding: 3px 7px; }
+  .seo .price-rupee { font-size: 9px; }
+  .seo .price-amount { font-size: 14px; }
+  .seo .status-badge { font-size: 8px; padding: 3px 6px; }
+  .seo .registered-badge { font-size: 8px; padding: 3px 6px; }
+  .seo .card-title { font-size: 17px; padding-bottom: 6px; }
+  .seo .card-venue { font-size: 12px; }
+  .seo .card-city  { font-size: 12px; }
+  .seo .detail-item { padding: 9px 4px; }
+  .seo .detail-label { font-size: 9px; }
+  .seo .detail-value { font-size: 13px; }
+  .seo .card-btn { padding: 11px 8px; font-size: 11.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seo .event-card { animation: none; }
+  .seo .event-card:hover, .seo .card-btn:hover { transform: none; }
+}
 .seo .kk-date-strip, .seo .kk-filter-bar, body:has(.seo) .kk-sheet { --lime: #f4efe8; }
 .seo .kk-date-strip { background: #141414; border-color: rgb(255 255 255 / .1); border-radius: 16px; }
-/* Compact: the dashboard's roomy gaps under the date strip and filter row. */
-.seo .kk-date-strip { margin-bottom: 8px; }
+/* Same gap as every other block on these pages (design.md §3): 12px, 16px from 640px. */
+.seo .kk-date-strip { margin-bottom: 12px; }
+@media (min-width: 640px) { .seo .kk-date-strip { margin-bottom: 16px; } }
+/* Phones: the mono dates ("19–20 Dec", 54px) wrapped in a 53px box at 360px. Smaller gaps and no side
+   padding give each box ~58px, so every label and date stays on one line (a month-crossing range still
+   breaks after its dash, by design in utils/browse.ts dateOptionHints). */
+@media (max-width: 639px) {
+  .seo .kk-date-strip { gap: 4px; }
+  .seo .kk-date-seg { padding-left: 0; padding-right: 0; }
+}
 .seo .kk-filter-bar { margin-bottom: 0; padding-bottom: 2px; }
 .seo .kk-date-seg.is-on { background: #dcff7a; color: #000; box-shadow: none; }
 .seo .kk-date-seg-hint { font-family: var(--mono); }

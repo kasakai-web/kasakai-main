@@ -90,16 +90,16 @@ export default async function CityPage({ params }: Params) {
         </GuideBox>
       </div>
 
-      <section>
+      <section className="space-y-3 sm:space-y-4">
         <h2 className="sr-only">Upcoming Games in {c.label}</h2>
         {data.games.length ? (
           <GameList games={data.games.map(toCard)} areaName={c.label} />
         ) : (
-          <p className="text-xs sm:text-sm text-zinc-400">No open games right now — new games are added every week.</p>
+          <p className="rounded-xl border border-white/10 bg-[#141414] p-4 sm:p-5 text-xs sm:text-sm text-zinc-400">No open games right now — new games are added every week.</p>
         )}
       </section>
       {/* At the bottom, so the page opens on its title; Google reads the trail from breadcrumbLd either way. */}
-      <div className="border-t border-white/10 pt-4">
+      <div className="border-t border-white/10 pt-3 sm:pt-4">
         <Breadcrumbs items={crumbs} />
       </div>
     </SeoShell>

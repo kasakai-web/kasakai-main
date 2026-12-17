@@ -93,7 +93,7 @@ export default async function LocalityPage({ params }: Params) {
         {data.games.length > 0 ? (
           <GameList games={data.games.map(toCard)} areaName={loc.name} />
         ) : (
-          <div className="rounded-xl border border-white/10 bg-[#141414] p-6 space-y-2">
+          <div className="rounded-xl border border-white/10 bg-[#141414] p-4 sm:p-5 space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">No games listed right now</p>
             <p className="text-xs sm:text-sm text-zinc-400 max-w-xl">
               There are no open games in {loc.name} at the moment. These are the closest games coming up in {c.label}.
@@ -101,9 +101,9 @@ export default async function LocalityPage({ params }: Params) {
           </div>
         )}
         {data.nearbyGames.length > 0 && (
-          <div className={data.games.length ? "border-t border-white/10 pt-5 sm:pt-6 space-y-3 sm:space-y-4" : "space-y-3 sm:space-y-4"}>
+          <div className={data.games.length ? "border-t border-white/10 pt-3 sm:pt-4 space-y-3 sm:space-y-4" : "space-y-3 sm:space-y-4"}>
             <div className="flex items-baseline justify-between gap-3">
-              <h3 className="text-base sm:text-lg font-bold text-white">More Games Near {loc.name}</h3>
+              <h3 className="text-lg sm:text-xl font-bold text-white">More Games Near {loc.name}</h3>
               <Link href={`/football/${c.slug}`} className="kk-link shrink-0 text-xs font-semibold text-[#f4efe8] hover:underline">
                 All {c.label} games →
               </Link>
@@ -114,22 +114,22 @@ export default async function LocalityPage({ params }: Params) {
       </section>
 
       {data.venues.length > 0 && (
-        <section aria-labelledby="venues-heading" className="border-t border-white/10 pt-6 sm:pt-8 space-y-3 sm:space-y-5">
-          <h2 id="venues-heading" className="text-xl font-bold text-white">Football Turfs in {loc.name}</h2>
-          <div className="grid gap-3 sm:gap-5 md:grid-cols-2">
+        <section aria-labelledby="venues-heading" className="border-t border-white/10 pt-3 sm:pt-4 space-y-3 sm:space-y-4">
+          <h2 id="venues-heading" className="text-lg sm:text-xl font-bold text-white">Football Turfs in {loc.name}</h2>
+          <div className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
             {data.venues.map((v) => <VenueCard key={v.slug} venue={v} />)}
           </div>
         </section>
       )}
 
-      <section className="border-t border-white/10 pt-6 sm:pt-8 space-y-4">
-        <h2 className="text-lg font-bold text-white">Other Localities in {c.label}</h2>
-        <div className="flex flex-wrap gap-2.5">
+      <section className="border-t border-white/10 pt-3 sm:pt-4 space-y-3 sm:space-y-4">
+        <h2 className="text-lg sm:text-xl font-bold text-white">Other Localities in {c.label}</h2>
+        <div className="flex flex-wrap gap-2">
           {data.otherLocalities.map((o) => (
             <Link
               key={o.slug}
               href={`/football/${c.slug}/${o.slug}`}
-              className="rounded-lg border border-white/10 bg-[#141414] px-4 py-2 text-xs font-medium text-zinc-300 hover:border-[#f4efe8]/60 hover:text-[#f4efe8] transition-all duration-200 ease-out hover:shadow-[0_6px_14px_rgba(0,0,0,0.5),0_0_12px_rgba(255,255,255,0.1)] motion-safe:hover:-translate-y-1 active:translate-y-0 active:scale-95"
+              className="rounded-full border border-white/10 bg-[#141414] px-3.5 py-1.5 sm:px-3 sm:py-1 text-xs font-medium text-zinc-300 hover:border-[#f4efe8]/60 hover:text-[#f4efe8] transition-all duration-200 ease-out hover:shadow-[0_6px_14px_rgba(0,0,0,0.5),0_0_12px_rgba(255,255,255,0.1)] motion-safe:hover:-translate-y-1 active:translate-y-0 active:scale-95"
             >
               {o.name} <span className="font-mono text-zinc-500">({o.upcomingCount})</span>
             </Link>
@@ -137,9 +137,9 @@ export default async function LocalityPage({ params }: Params) {
         </div>
       </section>
 
-      <section className="border-t border-white/10 pt-6 sm:pt-8 space-y-5">
-        <h2 className="text-lg font-bold text-white">Football in {loc.name}: FAQ</h2>
-        <div className="grid gap-4 md:grid-cols-2">
+      <section className="border-t border-white/10 pt-3 sm:pt-4 space-y-3 sm:space-y-4">
+        <h2 className="text-lg sm:text-xl font-bold text-white">Football in {loc.name}: FAQ</h2>
+        <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
           <Faq q={`Can I join a football game in ${loc.name} on my own?`}>
             Yes. Most players book a single spot and come solo. Teams are balanced before kick-off, so you do not need to bring a group.
           </Faq>
@@ -159,7 +159,7 @@ export default async function LocalityPage({ params }: Params) {
         </div>
       </section>
       {/* At the bottom, so the page opens on its title; Google reads the trail from breadcrumbLd either way. */}
-      <div className="border-t border-white/10 pt-4">
+      <div className="border-t border-white/10 pt-3 sm:pt-4">
         <Breadcrumbs items={crumbs} />
       </div>
     </SeoShell>
@@ -168,9 +168,9 @@ export default async function LocalityPage({ params }: Params) {
 
 function Faq({ q, children }: { q: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-[#141414] p-5 space-y-2">
+    <div className="rounded-xl border border-white/10 bg-[#141414] p-4 sm:p-5 space-y-2">
       <h3 className="text-sm font-bold text-white">{q}</h3>
-      <p className="text-xs leading-relaxed text-zinc-400">{children}</p>
+      <p className="text-xs sm:text-sm leading-relaxed text-zinc-400">{children}</p>
     </div>
   );
 }

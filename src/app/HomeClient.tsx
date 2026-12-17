@@ -56,7 +56,7 @@ function LandingPage({ isRestore, initialGames, cityLinks }: Props & { isRestore
 
   return (
     <>
-      <main className="lp">
+      <main className="lp lp-home">
         <LandingHero liveCount={loading || error ? null : games.length} />
         <ExperiencesSection />
         <StepsSection />

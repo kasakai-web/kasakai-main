@@ -505,3 +505,19 @@ body {
 .kk-early-pop-detail { color: #f3e3bd; }
 @keyframes kk-early-pop-in { from { opacity: 0; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .kk-early-pop { animation: none; } }
+
+/* Razorpay checkout (wallet top-up, passes): phone-sized on bigger screens too. Razorpay sizes its
+   iframe inline (+ min-height 100% !important) and lays out by the iframe's width, so at 400px
+   it shows its phone layout. Phones (<480px) keep Razorpay's own full screen.
+   shortcut: styles Razorpay's own markup (.razorpay-container > iframe); recheck if their checkout.js changes. */
+@media (min-width: 480px) {
+  .razorpay-container > iframe.razorpay-checkout-frame {
+    width: 400px !important;
+    height: min(740px, 100dvh) !important;
+    min-height: 0 !important;
+    margin: 0 auto !important;
+    top: 50%;
+    transform: translateY(-50%);
+    border-radius: 16px;
+  }
+}
