@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Refund Policy — Kasa Kai",
+  title: "Refund Policy",
+  alternates: { canonical: "/refund-policy" },
   description: "Kasa Kai refund policy: all refunds are credited to your in-app wallet.",
 };
 

@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Privacy Policy — Kasa Kai",
+  title: "Privacy Policy",
+  alternates: { canonical: "/privacy" },
   description: "How Kasa Kai collects, uses, and protects your personal data.",
 };
 

@@ -1,6 +1,6 @@
 import "../landing.css";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
+import { SeoNav } from "@/components/seo/SeoNav";
+import { SeoFooter } from "@/components/seo/SeoFooter";
 import InstallGuide from "@/components/pwa/InstallGuide";
 
 export const metadata = {
@@ -21,11 +21,11 @@ export const metadata = {
 export default function InstallPage() {
   return (
     <>
-      <Header />
+      <SeoNav />
       <main className="lp">
         <InstallGuide />
       </main>
-      <Footer />
+      <SeoFooter />
     </>
   );
 }

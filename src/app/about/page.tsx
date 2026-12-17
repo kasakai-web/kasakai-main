@@ -1,8 +1,8 @@
 import "../landing.css";
 import "./about.css";
 
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
+import { SeoNav } from "@/components/seo/SeoNav";
+import { SeoFooter } from "@/components/seo/SeoFooter";
 import { AboutHero } from "@/components/about/AboutHero";
 import { AboutProblem } from "@/components/about/AboutProblem";
 import { AboutSteps } from "@/components/about/AboutSteps";
@@ -12,7 +12,8 @@ import { AboutRoadmap } from "@/components/about/AboutRoadmap";
 import { AboutCta } from "@/components/about/AboutCta";
 
 export const metadata = {
-  title: "About Us — Kasa Kai",
+  title: "About Us",
+  alternates: { canonical: "/about" },
   description:
     "Kasa Kai has been creating experiences since 2017. Today we build the technology and organiser network that make joining a turf game easy.",
 };
@@ -30,7 +31,7 @@ export const metadata = {
 export default function AboutPage() {
   return (
     <>
-      <Header />
+      <SeoNav />
       <main className="lp">
         <AboutHero />
         <AboutProblem />
@@ -40,7 +41,7 @@ export default function AboutPage() {
         <AboutRoadmap />
         <AboutCta />
       </main>
-      <Footer />
+      <SeoFooter />
     </>
   );
 }

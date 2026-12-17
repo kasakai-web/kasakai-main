@@ -1,57 +1,7 @@
 "use client";
 
-import { useState,type ReactNode } from "react";
-
-const FAQS: { q: string; a: ReactNode }[] = [
-  {
-    q: "How do I sign up for a game?",
-    a: "Find a game on the listing page and click ‘Book Now’. Make sure your wallet has enough balance.",
-  },
-  {
-    q: "How do I recharge my wallet?",
-    a: "Go to your wallet page and click Recharge. Pay via Razorpay to top up your wallet.",
-  },
-  {
-    q: "What if I back out of a game?",
-    a: "You will receive a full refund to your wallet automatically.",
-  },
-  {
-    q: "What if I don't show up?",
-    a: "No show refunds are not automatic. The organiser will decide on a case-by-case basis.",
-  },
-  {
-    q: "Can I bring a friend?",
-    a: "Yes. Add them as a guest during game signup. Their fee comes from your wallet and their behaviour is your responsibility.",
-  },
-  {
-    q: "What if the game is cancelled?",
-    a: "You get a fully automatic refund to your wallet. No action needed from your end.",
-  },
-  {
-    q: "What if the game format changes?",
-    a: "If you said no to format changes at signup, you are automatically opted out and refunded. If you said yes, you stay in and get notified.",
-  },
-{
-  q: "How do I raise a concern?",
-  a: (
-    <>
-      Contact the organiser after the game. For platform issues, reach out to
-      the Kasa Kai team at{" "}
-      <a
-        href="mailto:contact@kasakai.in"
-        style={{
-          color: "var(--lime)",
-          textDecoration: "underline",
-          cursor: "pointer",
-        }}
-      >
-        contact@kasakai.in
-      </a>
-      .
-    </>
-  ),
-},
-];
+import { useState } from "react";
+import { PLAYER_FAQS as FAQS } from "@/config/playerFaq";
 
 export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -112,7 +62,7 @@ export default function FAQSection() {
                       color: isOpen ? "var(--white)" : "#c0bdb8",
                       transition: "color 0.2s ease",
                     }}>
-                      {item.q}
+                      {item.question}
                     </span>
                   </div>
 
@@ -150,7 +100,7 @@ export default function FAQSection() {
                     padding: "0 20px 26px 62px",
                     margin: 0,
                   }}>
-                    {item.a}
+                    {item.answer}
                   </p>
                 </div>
               </div>

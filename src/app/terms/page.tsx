@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Terms & Conditions — Kasa Kai",
+  title: "Terms & Conditions",
+  alternates: { canonical: "/terms" },
   description: "Terms and conditions for using the Kasa Kai football platform.",
 };
 

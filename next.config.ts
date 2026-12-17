@@ -76,6 +76,13 @@ const nextConfig: NextConfig = {
         destination: "/dashboard/:path*",
         permanent: true,
       },
+      // "gurgaon" is what people search; the registry calls it gurugram.
+      // One canonical URL per city page (SEO PRD §4.1).
+      {
+        source: "/football/gurugram/:path*",
+        destination: "/football/gurgaon/:path*",
+        permanent: true,
+      },
     ];
   },
 

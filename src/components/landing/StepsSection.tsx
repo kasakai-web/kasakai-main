@@ -14,7 +14,7 @@ export function StepsSection() {
     <section id="how-it-works" className="lp-section">
       <div className="lp-wrap">
         <div className="lp-steps-head">
-          <h2 className="lp-h2">From &ldquo;maybe&rdquo; to playing in three steps.</h2>
+          <h2 className="lp-h2">From &ldquo;maybe&rdquo; to playing in <span className="lp-accent">three steps.</span></h2>
         </div>
 
         <div className="lp-steps">

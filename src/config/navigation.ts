@@ -1,19 +1,20 @@
-import type { NavLink, LoginOption } from "@/types";
+import type { LoginOption } from "@/types";
 
-// Dedicated /events and /support pages are still to be built. Until they exist
-// these point at the landing-page sections that answer the same question, and
-// are absolute so the links also work from /about, /login and the policy pages.
-//
-// "About us" and "Passes" sit before the hash links because they are pages of
-// their own — Home is where you are, and the last two are shortcuts into it. A
-// link with a real path is what Header highlights as the current page.
-export const NAV_LINKS: NavLink[] = [
-  { label: "Home", href: "/" },
-  { label: "About us", href: "/about" },
-  { label: "Passes", href: "/passes" },
-  { label: "Events", href: "/#events" },
-  { label: "Support", href: "/#support" },
-];
+// The player's pages, in sidebar order: the dashboard sidebar and the Discover navbar menu both draw this list.
+// Hosting shows only to hosts (see the callers).
+export const PLAYER_NAV = [
+  { section: "browse", path: "/dashboard", label: "Browse Games", icon: "⚽" },
+  { section: "mygames", path: "/dashboard/my-games", label: "My Bookings", icon: "📋" },
+  { section: "cancelled", path: "/dashboard/cancelled", label: "Cancelled Games", icon: "⛔" },
+  { section: "completed", path: "/dashboard/completed", label: "Completed Games", icon: "✅" },
+  { section: "ratings", path: "/dashboard/ratings", label: "My Feedback", icon: "⭐" },
+  { section: "hosting", path: "/dashboard/hosting", label: "Hosting", icon: "🎖" },
+  { section: "passes", path: "/dashboard/passes", label: "My Passes", icon: "🎟️" },
+  { section: "wallet", path: "/dashboard/wallet", label: "Wallet", icon: "💰" },
+  { section: "faq", path: "/dashboard/faq", label: "FAQ", icon: "❓" },
+  { section: "notifications", path: "/dashboard/notifications", label: "Notifications", icon: "🔔" },
+  { section: "profile", path: "/dashboard/profile", label: "Profile", icon: "👤" },
+] as const;
 
 export const LOGIN_OPTIONS: LoginOption[] = [
   {

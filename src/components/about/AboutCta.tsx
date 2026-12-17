@@ -1,16 +1,13 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { findGameHref } from "@/components/landing/authLinks";
-import { useIsLoggedIn } from "@/hooks/useIsLoggedIn";
+import { Discover } from "@/components/seo/Discover";
 
 /**
  * Closing CTA. Same destination as the hero's button — one page must not offer
  * the same label twice and mean two different things.
  */
 export function AboutCta() {
-  const isLoggedIn = useIsLoggedIn();
-
   return (
     <section className="lp-section" style={{ borderBottom: "none" }}>
       <div className="lp-wrap ab-cta">
@@ -28,9 +25,9 @@ export function AboutCta() {
           </p>
         </div>
 
-        <a href={findGameHref(isLoggedIn)} className="lp-btn lp-btn-solid" style={{ flexShrink: 0 }}>
-          Find a game <ArrowRight size={18} />
-        </a>
+        <div style={{ flexShrink: 0 }}>
+          <Discover className="lp-btn lp-btn-solid" label={<>Discover <ArrowRight size={18} /></>} />
+        </div>
       </div>
     </section>
   );

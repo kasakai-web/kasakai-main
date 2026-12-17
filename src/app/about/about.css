@@ -12,7 +12,7 @@
 
 /* ═══════════════════════════ HERO ═══════════════════════════ */
 .ab-hero {
-  padding-top: calc(var(--nav-h) + clamp(48px, 6vw, 88px));
+  padding-top: clamp(48px, 6vw, 88px);
 }
 
 .ab-hero-inner {
@@ -303,4 +303,9 @@
   .ab-hero-actions { flex-direction: column; align-items: stretch; }
   .ab-hero-actions .lp-btn { width: 100%; }
   .ab-cta .lp-btn { width: 100%; }
+}
+
+/* Phones: everyday text 12px, like landing.css. */
+@media (max-width: 639px) {
+  .ab-figure-label, .ab-friction, .ab-band-label { font-size: 12px; }
 }
