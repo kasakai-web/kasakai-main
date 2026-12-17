@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { EventCard, EventStatus } from "@/components/dashboard/EventCard";
-import { LegacyEventCard } from "@/components/dashboard/LegacyEventCard"; // TEMP card compare
 import { HistoryRow, HistoryStats, type HistoryTone } from "@/components/dashboard/HistoryRow";
 import { BookingModal } from "@/components/dashboard/BookingModal";
 import { TeamOutcomeBadge } from "@/components/PlayPreferences";
@@ -274,9 +273,6 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
   // The section is the route now, not a tab. Every read below still asks the
   // same question it always did — there is simply nothing left to set.
   const activeTab = section;
-  // TEMP: desktop-only toggle to compare the production card with the new ticket card. Remove with LegacyEventCard.
-  const [oldCard, setOldCard] = useState(false);
-  const CardView = oldCard ? LegacyEventCard : EventCard;
   const isBrowse = section === "all";
   // Completed and Cancelled are records to read down, drawn as rows (HistoryRow)
   // rather than the browse cards.
@@ -2688,11 +2684,6 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
         <div className="loading-container"><div className="spinner"></div><p>Loading games...</p></div>
       ) : (
         <>
-        {!isHistory && (
-          <button type="button" className="kk-card-compare" onClick={() => setOldCard(v => !v)}>
-            {oldCard ? "Showing: old card (live) — switch to new" : "Showing: new card — switch to old (live)"}
-          </button>
-        )}
         <div className={isHistory && orderedGames.length > 0 ? "kk-hist-list" : "events-grid"}>
           {isHistory && orderedGames.length > 0 ? orderedGames.map((game) => renderHistoryRow(game)) : orderedGames.length > 0 ? orderedGames.map((game, index) => {
             // "Recommended for you" heads the games at the player's usual
@@ -2724,7 +2715,7 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
             return (
               <React.Fragment key={game._id}>
               {sectionHeader}
-              <CardView
+              <EventCard
                   id={game._id}
                   title={game.title}
                   status={game.status as EventStatus}
@@ -2735,7 +2726,6 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
                   city={game.turf?.address?.city || 'TBC'}
                   area={(game.turf?.address as any)?.area ||undefined}
                   date={new Date(game.scheduledAt).toISOString().split('T')[0]}
-                  startsAt={game.scheduledAt}
                   time={new Date(game.scheduledAt).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })}
                   format={game.format}
                   repeat={game.repeat ?? null}

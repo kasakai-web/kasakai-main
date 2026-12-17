@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import "./seo.css";
 import { CONTACT_EMAIL } from "@/config/landing";
+import { KasaKaiLogo } from "@/components/ui/KasaKaiLogo";
 import { getCityPage, getSeoSitemap } from "@/utils/seoData";
 
 // The mock's footer, keeping what the old one is there for: the operating
@@ -44,7 +44,7 @@ export async function SeoFooter() {
       <div className="px-4 sm:px-6 lg:px-10 py-8 sm:py-10 space-y-6 sm:space-y-8">
         <div className="grid gap-y-0 sm:gap-y-6">
           <div className="pb-4 sm:pb-0 space-y-3">
-            <Image src="/kasa-kai-logo.jpg" alt="Kasa Kai" width={40} height={40} className="h-10 w-10 rounded-md" />
+            <KasaKaiLogo />
             <p className="text-xs sm:text-sm leading-relaxed">Community football in Mumbai and Gurgaon. Come solo, play every week.</p>
             <a href={`mailto:${CONTACT_EMAIL}`} className="kk-link text-sm text-zinc-200 hover:text-white">{CONTACT_EMAIL}</a>
           </div>

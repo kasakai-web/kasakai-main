@@ -10,7 +10,7 @@ const dayMonth = (dayKey: string) =>
   new Date(`${dayKey}T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short" });
 
 /**
- * One upcoming game in the old dashboard card (LegacyEventCard markup, `.event-card` rules copied into seo.css).
+ * One upcoming game in the old dashboard card (the dashboard EventCard markup, `.event-card` rules copied into seo.css).
  * Differences: venue and locality are links, the players row is only "N joined" (no names or photos on public
  * pages), and it and the joined bar show only once someone has joined. A tap anywhere else opens details.
  */

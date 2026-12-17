@@ -9,6 +9,7 @@ import { useIsLoggedIn } from "@/hooks/useIsLoggedIn";
 import { buildApiUrl, clearSession, getSession } from "@/utils/api";
 import { fetchHosting } from "@/utils/hosting";
 import { PLAYER_NAV } from "@/config/navigation";
+import { KasaKaiLogo } from "@/components/ui/KasaKaiLogo";
 import { Discover } from "./Discover";
 import { LoginDialog } from "./LoginDialog";
 import "./seo.css";
@@ -119,7 +120,7 @@ export function SeoNav() {
     <header className={`font-sans border-b border-white/10 bg-[#090909]/95 backdrop-blur-md`}>
       <div className="flex items-center justify-between gap-8 px-4 sm:px-6 py-3">
         <Link href="/" aria-label="Kasa Kai home" className="shrink-0">
-          <Image src="/kasa-kai-logo.jpg" alt="Kasa Kai" width={40} height={40} priority className="h-10 w-10 rounded-md" />
+          <KasaKaiLogo />
         </Link>
         <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
           {links}
