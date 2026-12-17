@@ -11,7 +11,7 @@ import { BookButton } from "./BookButton";
  * spots, then links on to the venue page, the locality page and directions. No player list
  * (the public pages never carry player identities).
  */
-export function GameDetails({ game }: { game: GameCardData }) {
+export function GameDetails({ game, openId }: { game: GameCardData; openId?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const full = game.spotsLeft <= 0;
   const almostFull = game.spotsLeft <= 3;
@@ -22,6 +22,7 @@ export function GameDetails({ game }: { game: GameCardData }) {
     <>
       {/* Covers the whole card (GameCard), so a tap anywhere opens details; the card's links and Book sit above it. */}
       <button
+        id={openId}
         type="button"
         onClick={(e) => {
           // A quick tap ends before CSS :active can show, so play the press here, then open.

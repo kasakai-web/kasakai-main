@@ -11,7 +11,7 @@ export function HostCtaSection() {
           <div className="lp-hostcta-glow" aria-hidden="true" />
           <div className="lp-hostcta-copy">
             <div className="lp-eyebrow">Build with Kasa Kai</div>
-            <h2 className="lp-h2">Have a venue?</h2>
+            <h2 className="lp-h2">Have a <span className="lp-accent">venue?</span></h2>
             <h2 className="lp-h2 dim">Love bringing people together?</h2>
           </div>
           <div className="lp-hostcta-actions">

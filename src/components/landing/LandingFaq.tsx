@@ -17,7 +17,7 @@ export function LandingFaq() {
           <h2 className="lp-h2">
             Before your
             <br />
-            first game.
+            <span className="lp-accent">first game.</span>
           </h2>
           <p className="lp-lead">
             Still unsure? Reach us at{" "}

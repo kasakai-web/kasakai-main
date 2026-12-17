@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import "./seo.css";
@@ -43,9 +44,7 @@ export async function SeoFooter() {
       <div className="px-4 sm:px-6 lg:px-10 py-8 sm:py-10 space-y-6 sm:space-y-8">
         <div className="grid gap-y-0 sm:gap-y-6">
           <div className="pb-4 sm:pb-0 space-y-3">
-            <div className="font-display text-lg font-extrabold text-[#f4efe8]">
-              KASA <span className="text-[#f4efe8]">KAI</span>
-            </div>
+            <Image src="/kasa-kai-logo.jpg" alt="Kasa Kai" width={40} height={40} className="h-10 w-10 rounded-md" />
             <p className="text-xs sm:text-sm leading-relaxed">Community football in Mumbai and Gurgaon. Come solo, play every week.</p>
             <a href={`mailto:${CONTACT_EMAIL}`} className="kk-link text-sm text-zinc-200 hover:text-white">{CONTACT_EMAIL}</a>
           </div>

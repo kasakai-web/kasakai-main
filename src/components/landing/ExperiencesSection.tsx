@@ -16,7 +16,7 @@ export function ExperiencesSection() {
           <h2 className="lp-h2">
             Football worth
             <br />
-            leaving home
+            <span className="lp-accent">leaving home</span>
             <br />
             for.
           </h2>

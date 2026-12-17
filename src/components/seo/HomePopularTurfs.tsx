@@ -27,8 +27,9 @@ export async function HomePopularTurfs() {
     <section id="turfs" className="lp-section">
       <div className="lp-wrap">
         <div className="lp-eyebrow">Popular turfs</div>
-        <h2 className="lp-h2">Popular football turfs in {cities.map((c) => c.label).join(" & ")}.</h2>
-        <div className="mt-10 grid gap-10 lg:grid-cols-2">
+        <h2 className="lp-h2">Popular football turfs in <span className="lp-accent">{cities.map((c) => c.label).join(" & ")}</span>.</h2>
+        {/* grid-cols-1: without it the column grows to the venue cards' one-line text and pushes past a phone's width. */}
+        <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2">
           {cities.map((c) => (
             <div key={c.slug} className="flex flex-col gap-4">
               <h3 className="lp-h3">

@@ -1,16 +1,23 @@
 "use client";
 
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { HERO_STATS } from "@/config/landing";
 import { useIsLoggedIn } from "@/hooks/useIsLoggedIn";
 import { enterHref } from "./authLinks";
 import { Discover } from "@/components/seo/Discover";
+import { LoginDialog } from "@/components/seo/LoginDialog";
 
 const scrollTo = (id: string) => () =>
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
 export function LandingHero({ liveCount }: { liveCount: number | null }) {
   const isLoggedIn = useIsLoggedIn();
+  const router = useRouter();
+  // A visitor's JOIN opens the login popup over this page instead of going to /login.
+  const loginRef = useRef<HTMLDialogElement>(null);
+  const [loginOpen, setLoginOpen] = useState(false);
 
   return (
     <section id="home" className="lp-hero">
@@ -71,7 +78,7 @@ export function LandingHero({ liveCount }: { liveCount: number | null }) {
           <h2 className="lp-h2">
             Stop scrolling.
             <br />
-            Start playing.
+            <span className="lp-accent">Start playing.</span>
           </h2>
 
           <div className="lp-live-card">
@@ -88,12 +95,32 @@ export function LandingHero({ liveCount }: { liveCount: number | null }) {
                 <div className="lp-live-sub">Across every Kasa Kai city</div>
               </div>
             </div>
-            <a href={enterHref(isLoggedIn)} className="lp-live-badge" style={{ textDecoration: "none" }}>
+            <a
+              href={enterHref(isLoggedIn)}
+              onClick={(e) => {
+                if (isLoggedIn) return;
+                e.preventDefault();
+                setLoginOpen(true);
+                loginRef.current?.showModal();
+              }}
+              className="lp-live-badge"
+              style={{ textDecoration: "none" }}
+            >
               {isLoggedIn ? "VIEW" : "JOIN"}
             </a>
           </div>
         </div>
       </div>
+
+      {!isLoggedIn && (
+        <LoginDialog
+          dialogRef={loginRef}
+          open={loginOpen}
+          onClosed={() => setLoginOpen(false)}
+          // Same landing as the /login page it replaces.
+          onDone={() => router.replace("/dashboard")}
+        />
+      )}
     </section>
   );
 }

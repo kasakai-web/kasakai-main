@@ -116,7 +116,7 @@ export default async function LocalityPage({ params }: Params) {
       {data.venues.length > 0 && (
         <section aria-labelledby="venues-heading" className="border-t border-white/10 pt-3 sm:pt-4 space-y-3 sm:space-y-4">
           <h2 id="venues-heading" className="text-lg sm:text-xl font-bold text-white">Football Turfs in {loc.name}</h2>
-          <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
+          <div className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
             {data.venues.map((v) => <VenueCard key={v.slug} venue={v} />)}
           </div>
         </section>

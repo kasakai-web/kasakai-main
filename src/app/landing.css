@@ -91,6 +91,18 @@
 
 .lp-accent { color: var(--lp-accent); }
 
+/* Home only (About/Passes keep the plain accent): key heading phrases fade from brand lime into off-white. */
+.lp-home .lp-accent {
+  color: var(--lp-cta); /* fallback where text clipping is unsupported */
+  background: linear-gradient(90deg, var(--lp-cta) 35%, var(--lp-text));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* A phrase that wraps gets the fade on each line, not one fade stretched across lines. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 /* ── Buttons ─────────────────────────────────────────────────────────────── */
 .lp-btn {
   display: inline-flex;
