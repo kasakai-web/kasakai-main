@@ -56,8 +56,13 @@ import {
   type BrowseContext,
   type BrowseFacets,
   type BrowseFilters,
+  type FeedDefaults,
   activeFilterCount,
   clearFilters,
+  preferParams,
+  feedFlags,
+  recommendOn,
+  setPersonalOptedOut,
   filtersFromParams,
   filtersToQuery,
   filtersToSearchParams,
@@ -303,11 +308,50 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
     return { ...fromUrl, metro: fromUrl.metro || getStoredMetro() };
   });
 
+  // ── "For you" ────────────────────────────────────────────────────────────
+  // The venues and times this player's behaviour tags say they play at
+  // (backend utils/feedDefaults.js). Sent with every list read as
+  // preferVenue/preferDaypart, which put those games FIRST and hide nothing —
+  // the "Recommended for you" section, then "Other games".
+  //
+  // Read once per visit, and the list read waits for it, so the first list
+  // already arrives in recommended order rather than reshuffling under the
+  // player a moment later. A failure is "no preferences": the plain feed.
+  const [feedDefaults, setFeedDefaults] = useState<FeedDefaults | null>(null);
+  const feedDefaultsPromise = useRef<Promise<FeedDefaults | null> | null>(null);
+  const [recommendedTotal, setRecommendedTotal] = useState(0);
+
+  const loadFeedDefaults = (token: string): Promise<FeedDefaults | null> => {
+    if (!feedDefaultsPromise.current) {
+      feedDefaultsPromise.current = (async () => {
+        try {
+          const res = await fetch(buildApiUrl("/players/me/feed-defaults"), {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (!res.ok) return null;
+          const data = await res.json();
+          return data.success && data.data ? (data.data as FeedDefaults) : null;
+        } catch {
+          return null;
+        }
+      })().then((d) => { setFeedDefaults(d); return d; });
+    }
+    return feedDefaultsPromise.current;
+  };
+
+  // Every filter change the player makes comes through here. "For you" is not
+  // a filter, so switching it is remembered on this device instead of the URL.
+  const handleFiltersChange = (next: BrowseFilters) => {
+    if (next.recommend !== filters.recommend) setPersonalOptedOut(!next.recommend);
+    setFilters(next);
+  };
+
   useEffect(() => {
     const handleMetroChange = (event: Event) => {
       const slug = (event as CustomEvent<{ slug?: string }>).detail?.slug;
       if (!slug) return;
-      setFilters((current) => ({ ...current, metro: slug, city: null, area: null }));
+      // A venue pick belongs to the old city; it means nothing in the new one.
+      setFilters((current) => ({ ...current, metro: slug, city: null, area: null, venues: [] }));
     };
 
     window.addEventListener("kasakai:metro-change", handleMetroChange);
@@ -448,7 +492,9 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
 
       const limit = refresh ? refresh.window : BROWSE_PAGE_SIZE;
       const requested = applied ?? filtersRef.current;
-      const query = filtersToQuery(requested, { limit, page });
+      // Which of this city's venues/times go first — none when "For you" is off.
+      const prefer = preferParams(requested, await loadFeedDefaults(token));
+      const query = filtersToQuery(requested, { limit, page, ...prefer });
       const res = await fetch(buildApiUrl(`/games${query}`), {
         headers: { "Authorization": `Bearer ${token}` }
       });
@@ -497,6 +543,7 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
             : batch;
         });
         setFacets(data.facets || null);
+        setRecommendedTotal(data.recommended?.total ?? 0);
         setTotalGames(typeof data.total === "number" ? data.total : batch.length);
         // `hasMore` from a refresh only describes the window it asked for, so it
         // is only the truth when that window was the player's whole list.
@@ -552,9 +599,9 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
         // A 'busiest' suggestion is a fallback, not knowledge. Browse it, but do
         // not remember it as though they had picked it.
         if (ctx.suggestedFrom !== "busiest") setStoredMetro(ctx.suggestedMetro);
-        // Their old city's area/city chips mean nothing in the new one — same
-        // reset the picker does when they change city by hand.
-        return { ...prev, metro: ctx.suggestedMetro, city: null, area: null };
+        // Their old city's area/city/venue chips mean nothing in the new one —
+        // same reset the picker does when they change city by hand.
+        return { ...prev, metro: ctx.suggestedMetro, city: null, area: null, venues: [] };
       });
     } catch {
       // non-critical — the picker falls back to an empty city list
@@ -1337,6 +1384,8 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
           };
         }));
         setMyGames((prev) => prev.filter((x) => x._id !== game._id));
+        // Re-read so Browse drops the game from its pinned spot now, not at the next timer tick.
+        refreshSection();
         fetchWalletBalance();
       } catch (error) {
         console.error("Failed to cancel registration", error);
@@ -1722,14 +1771,10 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
             }
           }
           showToast("success", msg, subtitle);
-          // My Games is its own page now, so confirming a booking navigates to
-          // it rather than flipping a tab. It fetches its own list on arrival —
-          // there is nothing to re-fetch from here.
-          if (section !== "my-games") {
-            router.push("/dashboard/my-games");
-          } else {
-            refreshSection();
-          }
+          // A confirmed booking keeps the player where they are. The toast is the
+          // confirmation and the card behind it re-reads as booked; being moved to
+          // another page (it used to be My Bookings) loses their place in the list.
+          refreshSection();
         }
       } else {
         // Refused over the OFFER — a code that does not apply here, or an offer
@@ -1849,6 +1894,7 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
             }),
           };
         }));
+        refreshSection(); // unpin on Browse right away
       } catch {
         showToast("error", "Failed to leave waitlist. Please try again.");
       }
@@ -2623,9 +2669,11 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
         <GameFilters
           filters={filters}
           facets={facets}
-          onChange={setFilters}
+          onChange={handleFiltersChange}
           resultCount={totalGames}
           loading={gamesLoading}
+          feedDefaults={feedDefaults}
+          recommendedTotal={recommendedTotal}
         />
       )}
 
@@ -2634,14 +2682,37 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
       ) : (
         <>
         <div className={isHistory && orderedGames.length > 0 ? "kk-hist-list" : "events-grid"}>
-          {isHistory && orderedGames.length > 0 ? orderedGames.map((game) => renderHistoryRow(game)) : orderedGames.length > 0 ? orderedGames.map(game => {
+          {isHistory && orderedGames.length > 0 ? orderedGames.map((game) => renderHistoryRow(game)) : orderedGames.length > 0 ? orderedGames.map((game, index) => {
+            // "Recommended for you" heads the games at the player's usual
+            // venues/times; "Other games" heads the rest, once those run out.
+            // The server sorts recommended first, so one flag per card is enough.
+            // Never when the admin has recommendations off: then it is one plain
+            // list with no headings at all, exactly as before.
+            const showSections = isBrowse && recommendOn(filters, feedDefaults) && recommendedTotal > 0;
+            const sectionHeader = !showSections ? null
+              : index === 0 && game._recommended ? (
+                  <div className="kk-feed-section" key={`sec-rec`}>
+                    <span className="kk-feed-section-title">✦ Recommended for you</span>
+                    <span className="kk-feed-section-hint">
+                      {recommendedTotal} {recommendedTotal === 1 ? "game" : "games"} where and when you usually play
+                    </span>
+                  </div>
+                )
+              : !game._recommended && (index === 0 || orderedGames[index - 1]._recommended) ? (
+                  <div className="kk-feed-section" key={`sec-other`}>
+                    <span className="kk-feed-section-title">Other games</span>
+                    <span className="kk-feed-section-hint">Everything else, earliest first</span>
+                  </div>
+                )
+              : null;
             const organiserCount = getOrganiserCount(game);
             const spotsLeft = typeof game.spotsRemaining === 'number'
               ? game.spotsRemaining
               : game.totalSlots - getActiveRegs(game) - organiserCount;
             return (
+              <React.Fragment key={game._id}>
+              {sectionHeader}
               <EventCard
-                  key={game._id}
                   id={game._id}
                   title={game.title}
                   status={game.status as EventStatus}
@@ -2655,6 +2726,7 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
                   time={new Date(game.scheduledAt).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })}
                   format={game.format}
                   repeat={game.repeat ?? null}
+                  recommendedFor={isBrowse && recommendOn(filters, feedDefaults) && feedFlags(feedDefaults).showReasons ? game._recommendedFor ?? [] : []}
                   fee={game.feeInPaise / 100}
                   passEligible={Boolean(game.passEligible)}
                   passInfo={game.passInfo ?? null}
@@ -2711,6 +2783,7 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
                       : undefined
                   }
                 />
+              </React.Fragment>
             )
           }) : activeTab === 'all' && activeFilterCount(filters) > 0 ? (
             // A filtered dead end always offers the way out. Without this the
@@ -2728,7 +2801,7 @@ export default function PlayerGamesView({ section }: { section: PlayerSection })
                 <button
                   type="button"
                   className="kk-btn kk-btn-primary "
-                  onClick={() => setFilters(clearFilters(filters))}
+                  onClick={() => handleFiltersChange(clearFilters(filters))}
                 >
                   Clear filters
                 </button>

@@ -49,6 +49,8 @@ export interface EventCardProps {
   time: string;
   format: string;
   repeat?: GameRepeat | null;
+  /** Why the feed put this game in "Recommended for you": 'venue', 'time'. */
+  recommendedFor?: string[];
   fee: number;
   passEligible?: boolean;
   /** What a pass does to THIS game for this viewer, computed server-side
@@ -133,6 +135,7 @@ export function EventCard({
   time,
   format,
   repeat = null,
+  recommendedFor = [],
   fee,
   passEligible = false,
   passInfo = null,
@@ -218,7 +221,7 @@ export function EventCard({
       key: "confirm",
       node: (
         <span
-          className={`registered-badge ${confirmInfo?.state === "min_reached" ? "waitlist-approved-badge" : "waitlisted-badge"}`}
+          className={`registered-badge confirm-badge ${confirmInfo?.state === "min_reached" ? "waitlist-approved-badge" : "waitlisted-badge"}`}
           title="This game is confirmed automatically once it has its minimum players, between the organiser's 1st and 2nd check-in."
         >
           {confirmTag}
@@ -250,6 +253,13 @@ export function EventCard({
   }
   if (earlyPrice === null && !isRegistered && !isCancelled && !hostSpotOpen && !isAwaiting && status !== "completed" && !isWaitlisted && !requestStatus && repeat && REPEAT_LABEL[repeat]) {
     badges.push({ key: "repeat", node: <span className="registered-badge repeat-badge">🔁 {REPEAT_LABEL[repeat]}</span> });
+  }
+
+  if (recommendedFor.length && !isRegistered && !isCancelled) {
+    const why = recommendedFor.includes("venue") && recommendedFor.includes("time")
+      ? "Your venue & time"
+      : recommendedFor.includes("venue") ? "Your venue" : "Your time";
+    badges.push({ key: "rec", node: <span className="registered-badge recommended-badge" title="Matches where and when you usually play">✦ {why}</span> });
   }
 
   return (

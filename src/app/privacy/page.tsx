@@ -184,6 +184,8 @@ export default function PrivacyPolicyPage() {
                 <P>You may request access to, correction of, or deletion of your personal data by contacting us at{" "}
                   <a href="mailto:contact@kasakai.in" style={{ color: "var(--violet)", textDecoration: "none" }}>contact@kasakai.in</a>.
                   Note that deletion of payment records may be restricted by legal or regulatory requirements.
+                  {" "}You can also delete your account yourself, in the app or on the web:{" "}
+                  <Link href="/delete-account" style={{ color: "var(--violet)", textDecoration: "none" }}>how to delete your account</Link>.
                 </P>
               </Section>
 

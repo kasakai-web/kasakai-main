@@ -2256,3 +2256,34 @@
   color: #c8ff3e;
   text-decoration-color: #c8ff3e;
 }
+
+/* ── Event Details Modal: smooth open ──
+   Own keyframes because `modalIn` is also defined in globals.css (load-order
+   dependent), and the shared overlay animation slides the whole backdrop. */
+@keyframes pdBackdropIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pdModalIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pdSheetIn {
+  from { transform: translateY(100%); }
+  to   { transform: none; }
+}
+.pd-event-modal-overlay {
+  animation: pdBackdropIn 0.28s ease-out both;
+}
+.pd-event-modal {
+  animation: pdModalIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+@media (max-width: 640px) {
+  .pd-event-modal {
+    animation: pdSheetIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-event-modal,
+  .pd-event-modal-overlay {
+    animation: pdBackdropIn 0.2s ease-out both;
+  }
+}

@@ -918,6 +918,12 @@ export default function PlayerProfilePage() {
               Log out
             </button>
           </div>
+          <a
+            href="/dashboard/delete-account"
+            style={{ fontSize: "12px", color: "var(--muted)", textDecoration: "underline", alignSelf: "flex-start" }}
+          >
+            Delete account
+          </a>
         </form>
       </div>
     </div>
