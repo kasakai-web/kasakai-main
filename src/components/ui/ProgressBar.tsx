@@ -1,5 +1,6 @@
+"use client";
 import { useEffect, useRef, useState } from "react";
-import   "./ProgressBar.css" 
+import   "./ProgressBar.css"
 
 
 interface ProgressBarProps {

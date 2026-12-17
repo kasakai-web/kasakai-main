@@ -22,7 +22,7 @@ export function CommunitySection() {
 
         <div className="lp-community-copy">
           <div className="lp-eyebrow">Built for belonging</div>
-          <h2 className="lp-h2">A community that starts with showing up.</h2>
+          <h2 className="lp-h2">A community that starts with <span className="lp-accent">showing up.</span></h2>
           <p className="lp-lead">
             We remove the difficult part — finding people, planning a venue and
             filling a game — so you can focus on playing and connecting.

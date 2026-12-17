@@ -19,21 +19,27 @@ export function BookButton({
   full,
   signedOutLabel,
   pill = false,
+  card = false,
 }: {
   gameId: string;
   full: boolean;
   signedOutLabel?: string;
-  /** The game card's outlined "Book spot ›" button instead of the full-width button. */
+  /** The outlined "Book spot ›" button (details popup) instead of the full-width button. */
   pill?: boolean;
+  /** The game card's "⚽ Book" button (old dashboard card's .card-btn, seo.css). */
+  card?: boolean;
 }) {
   const isLoggedIn = useIsLoggedIn();
   const ref = useRef<HTMLDialogElement>(null);
+  const linkRef = useRef<HTMLAnchorElement>(null);
   // The login flow mounts only while the popup is open, so a page of cards doesn't run one per card.
   const [open, setOpen] = useState(false);
   // The sheet stays mounted once used, so its result toast outlives the sheet.
   const [sheetUsed, setSheetUsed] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const openSheet = () => {
+    // Book inside the details popup: an open <dialog> sits above the sheet and blocks it, so close it first.
+    linkRef.current?.closest("dialog")?.close();
     setSheetUsed(true);
     setSheetOpen(true);
   };
@@ -45,6 +51,7 @@ export function BookButton({
   return (
     <>
       <a
+        ref={linkRef}
         href={href}
         rel="nofollow"
         onClick={(e) => {
@@ -54,7 +61,9 @@ export function BookButton({
           ref.current?.showModal();
         }}
         className={
-          pill
+          card
+            ? `card-btn ${full ? "waitlist-btn" : "signup-btn"} relative z-10`
+            : pill
             ? `relative z-10 inline-flex shrink-0 items-center justify-center gap-1.5 rounded-2xl border px-5 py-3 text-sm font-extrabold [word-spacing:0.2em] transition-all duration-200 ease-out motion-safe:hover:-translate-y-1 motion-safe:hover:scale-[1.04] active:scale-95 motion-safe:active:translate-y-0 ${
                 full
                   ? "border-amber-500/50 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 hover:shadow-[0_8px_20px_rgba(0,0,0,0.5),0_0_16px_rgba(245,158,11,0.4)]"
@@ -67,7 +76,9 @@ export function BookButton({
       >
         {!isLoggedIn && signedOutLabel
           ? signedOutLabel
-          : pill
+          : card
+            ? full ? "📋 Join Waitlist" : "⚽ Book"
+            : pill
             ? <>{full ? "Join waitlist" : "Book spot"}<ChevronRight className="h-4 w-4" aria-hidden="true" /></>
             : full ? "Join Waitlist" : "Book Spot"}
       </a>

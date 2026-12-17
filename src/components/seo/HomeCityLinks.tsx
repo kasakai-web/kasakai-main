@@ -17,7 +17,7 @@ export async function HomeCityLinks() {
     <section id="cities" className="lp-section">
       <div className="lp-wrap">
         <div className="lp-eyebrow">Where we play</div>
-        <h2 className="lp-h2">Football games in {map.cities.map((c) => c.name ?? c.slug).join(" & ")}.</h2>
+        <h2 className="lp-h2">Football games in <span className="lp-accent">{map.cities.map((c) => c.name ?? c.slug).join(" & ")}</span>.</h2>
         <div className="mt-10 grid gap-6">
           {map.cities.map((c) => {
             const name = c.name ?? c.slug;
