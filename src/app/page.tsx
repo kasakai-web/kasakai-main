@@ -14,7 +14,7 @@ import HomeClient from "./HomeClient";
 // The games are fetched here for the hero's "N games coming up" count; cached 10 minutes like the SEO pages.
 export const revalidate = 600;
 
-// Title, description and share image come from layout.tsx / opengraph-image.tsx.
+// Title, description and share image come from layout.tsx / opengraph-image.jpg.
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };

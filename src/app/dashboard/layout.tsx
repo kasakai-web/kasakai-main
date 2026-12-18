@@ -18,6 +18,7 @@ import CityPicker from "@/components/dashboard/CityPicker";
 import { type BrowseContext, getStoredMetro, setStoredMetro } from "@/utils/browse";
 import { fetchHosting } from "@/utils/hosting";
 import { PLAYER_NAV } from "@/config/navigation";
+import { KasaKaiLogo } from "@/components/ui/KasaKaiLogo";
 import "./dashboard.css";
 import "./sidebar.css";
 import Image from "next/image";
@@ -515,64 +516,7 @@ function RupeeBagIcon() {
             transition: "background 0.18s",
           }}
         >
-          <div
-            className="logo-block"
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              width: "36px",
-              height: "36px",
-              overflow: "hidden",
-              border: "1.5px solid #2a2a2a",
-              flexShrink: 0,
-            }}
-          >
-            <div
-              style={{
-                flex: 1,
-                background: "var(--white)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: "var(--cond)",
-                  fontWeight: 800,
-                  fontSize: "9.5px",
-                  letterSpacing: "0.1em",
-                  lineHeight: 1,
-                  color: "#000",
-                }}
-              >
-                KASA
-              </span>
-            </div>
-            <div
-              style={{
-                flex: 1,
-                background: "#000",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                borderTop: "1.5px solid #2a2a2a",
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: "var(--cond)",
-                  fontWeight: 800,
-                  fontSize: "9.5px",
-                  letterSpacing: "0.1em",
-                  lineHeight: 1,
-                  color: "var(--white)",
-                }}
-              >
-                KAI
-              </span>
-            </div>
-          </div>
+          <KasaKaiLogo />
 
           {/* <div
             style={{

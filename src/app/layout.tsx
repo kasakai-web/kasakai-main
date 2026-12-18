@@ -63,13 +63,13 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     // No `url` here: every page inherits this object, so a fixed url told
     // previews that /about, /passes and the rest were all the home page.
-    // The image is app/opengraph-image.tsx (the SVG logo showed no picture on WhatsApp).
+    // The image is app/opengraph-image.jpg: the square logo, so WhatsApp shows a small thumbnail, not a big banner.
     type: "website",
     locale: "en_IN",
   },
   twitter: {
     // X falls back to og:image when twitter:image is absent.
-    card: "summary_large_image",
+    card: "summary",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },

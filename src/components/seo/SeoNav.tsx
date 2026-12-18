@@ -156,7 +156,7 @@ export function SeoNav() {
             />
           )}
           {showLogin && (
-            <a href="/login?role=player" onClick={openLogin} className="hidden md:inline text-sm font-medium text-zinc-300 hover:text-[#f4efe8] whitespace-nowrap">
+            <a href="/login?role=player" onClick={openLogin} className="hidden md:inline-flex items-center rounded-lg bg-[#c8f135] px-4 py-2 text-xs font-bold text-black hover:bg-[#d6ff4a] whitespace-nowrap motion-safe:transition-colors">
               Log in
             </a>
           )}
