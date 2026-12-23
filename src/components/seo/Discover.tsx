@@ -9,7 +9,7 @@ import { getStoredMetro, rememberMetro } from "@/utils/browse";
 // `metro` is the dashboard's city setting (shared, so both open on the same city); `href` the public city page.
 const CITIES = [
   { metro: "mumbai", label: "Mumbai", href: "/football/mumbai" },
-  { metro: "delhi-ncr", label: "Gurgaon / Delhi NCR", href: "/football/gurgaon" },
+  { metro: "delhi-ncr", label: "Gurugram", href: "/football/gurgaon" },
 ];
 
 /**
